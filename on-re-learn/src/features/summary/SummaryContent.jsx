@@ -1,12 +1,12 @@
 
-import { getSummaryLines, getSummaryTables, headingParts, isSubPoint, parseStudyNote } from "./summaryContent.js";
+import { getSummaryLines, getSummaryTables, headingParts, isDetailLine, isSubPoint, parseStudyNote } from "./summaryContent.js";
 import { SummaryBulletItem } from "./SummaryBulletItem.jsx";
 import { SummaryHighlightedText } from "./SummaryHighlightedText.jsx";
 import styles from "./SummaryContent.module.css";
 
 
 /** 정규화된 요약 줄을 제목·목록·문단 구조로 구분해 읽기 좋은 본문으로 렌더링한다. */
-export default function SummaryContent({ content, pageLink }) {
+export default function SummaryContent({ content, pageLink, brief = false }) {
   const lines = getSummaryLines(content);
   const tables = getSummaryTables(lines);
   const tableRows = new Set();
@@ -18,7 +18,7 @@ export default function SummaryContent({ content, pageLink }) {
     <article className={styles.article}>
       <div className={styles.content}>
         {lines.map(({ line, depth }, lineIndex) => {
-          if (tableRows.has(lineIndex)) return null;
+          if (tableRows.has(lineIndex) || (brief && isDetailLine(line))) return null;
           const indentation = { "--summary-depth": depth };
           const table = tables.get(lineIndex);
           if (table) {

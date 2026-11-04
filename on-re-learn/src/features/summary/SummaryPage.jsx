@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import WorkspaceHeader from '../../shared/WorkspaceHeader.jsx'
 import { getMaterials } from '../material/api/getMaterials.js'
 import { generateSummary, getSummary, getSummaryJob } from './api/summaries.js'
 import SummaryContent from './SummaryContent.jsx'
-import { activeHeading, getSummaryOutline, recordHref, revealScrollTop } from './summaryContent.js'
+import { activeHeading, getSummaryLines, getSummaryOutline, isDetailLine, recordHref, revealScrollTop } from './summaryContent.js'
 import styles from './SummaryPage.module.css'
 
 export default function SummaryPage() {
@@ -25,6 +26,7 @@ function SummaryView({ materialId, subjectId, gradeId }) {
   const chosenUntil = useRef(0)
   const outlineRef = useRef(null)
   const [pastOutline, setPastOutline] = useState(false)
+  const [brief, setBrief] = useState(false)
 
   async function load(generate) {
     if (request.current) return
@@ -75,6 +77,15 @@ function SummaryView({ materialId, subjectId, gradeId }) {
   const generating = state.status === 'generating'
   const content = generating ? state.draft : state.summary?.content || ''
   const outline = getSummaryOutline(content)
+  const hasDetail = getSummaryLines(content).some(({ line }) => isDetailLine(line))
+
+  // * 줄이 숨겨지면 글의 높이가 바뀌므로, 읽던 소제목을 화면의 같은 자리에 둔다.
+  function chooseView(next) {
+    const anchor = active && document.getElementById(active)
+    const before = anchor?.getBoundingClientRect().top
+    flushSync(() => setBrief(next))
+    if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' })
+  }
 
   useEffect(() => {
     function update() {
@@ -117,8 +128,14 @@ function SummaryView({ materialId, subjectId, gradeId }) {
       <div className={styles.body}>
         <div className={styles.actions}>
           <h1>{title ? `${title} 요약` : '요약'}</h1>
-          <button type="button" disabled={!materialId || generating || state.status === 'loading'} onClick={() => void load(true)}>
-            {generating ? '요약 생성 중…' : state.summary ? '요약 갱신' : '요약 생성'}</button>
+          <div className={styles.controls}>
+            {hasDetail && <div className={styles.view} role="group" aria-label="요약 보기">
+              <button type="button" aria-pressed={brief} onClick={() => chooseView(true)}>핵심</button>
+              <button type="button" aria-pressed={!brief} onClick={() => chooseView(false)}>자세히</button>
+            </div>}
+            <button type="button" disabled={!materialId || generating || state.status === 'loading'} onClick={() => void load(true)}>
+              {generating ? '요약 생성 중…' : state.summary ? '요약 갱신' : '요약 생성'}</button>
+          </div>
         </div>
         {!materialId && <p role="alert">자료를 선택해 주세요.</p>}
         {materialId && state.status === 'loading' && <p role="status">요약을 불러오는 중입니다.</p>}
@@ -126,7 +143,7 @@ function SummaryView({ materialId, subjectId, gradeId }) {
         {state.error && <p role="alert">{state.error}</p>}
         {state.status === 'ready' && !state.summary && <p className="workspace-empty">저장된 요약이 없습니다. 요약을 생성해 주세요.</p>}
         {/* ! AI 글은 텍스트로만 표시하고 생성된 HTML을 넣지 않는다. */}
-        {content && <SummaryContent content={content} pageLink={pageLink} />}
+        {content && <SummaryContent content={content} pageLink={pageLink} brief={brief} />}
       </div>
     </div>
     {pastOutline && <button type="button" className={styles.toOutline} onClick={() => outlineRef.current.scrollIntoView()}>목차</button>}

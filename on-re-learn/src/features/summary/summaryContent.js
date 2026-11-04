@@ -114,6 +114,11 @@ export function isSubPoint(marker) {
   return !/^\d/.test(marker)
 }
 
+// * 핵심 보기는 저장된 글에서 줄을 숨길 뿐이라 추가 생성이 필요 없다. 메모와 쉬운 설명은 학습자가 요청한 내용이므로 남긴다.
+export function isDetailLine(line) {
+  return /^(?:[a-z]|[ivx]+)[.)]\s/i.test(line) || line.startsWith('> 추가 설명 · ')
+}
+
 // * 목차의 index는 getSummaryLines의 줄 번호이고, 본문 제목의 id와 같은 값을 쓴다.
 export function getSummaryOutline(content) {
   const outline = []

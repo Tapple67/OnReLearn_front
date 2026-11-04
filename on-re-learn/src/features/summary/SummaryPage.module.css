@@ -91,6 +91,33 @@
   line-height: 1.4;
 }
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.view {
+  display: flex;
+}
+
+.view button {
+  border: 1px solid var(--color-rule);
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.view button + button {
+  margin-inline-start: -1px;
+}
+
+.view button[aria-pressed=true] {
+  background: var(--color-selection);
+  color: var(--color-selection-ink);
+  font-weight: 600;
+}
+
 .body > p {
   max-width: 56rem;
   margin-inline: auto;

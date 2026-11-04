@@ -1,6 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTables, getSummaryTopics, headingParts, isSubPoint, pageOfReference, parseStudyNote, recordHref, revealScrollTop } from './summaryContent.js'
+import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTables, getSummaryTopics, headingParts, isDetailLine, isSubPoint, pageOfReference, parseStudyNote, recordHref, revealScrollTop } from './summaryContent.js'
+
+test('핵심 보기는 세부 문장과 원문 추가 설명만 숨긴다', () => {
+  assert.equal(isDetailLine('a. 세부 문장 (p.1)'), true)
+  assert.equal(isDetailLine('> 추가 설명 · 원문 (p.1)'), true)
+})
+
+test('핵심 문장, 제목, 표, 학습자의 메모와 쉬운 설명은 핵심 보기에도 남긴다', () => {
+  for (const line of ['1. 핵심 문장 (p.1)', '## 1. 제목', '### 1.1 제목', '- 학습 목표', '| 구분 | A |', '> 내 메모 · 어려워 (p.1)', '> 쉽게 풀어보면 · 설명', 'a'])
+    assert.equal(isDetailLine(line), false, line)
+})
 
 const TABLE = '### 1.1 비교\n\n1. 문장 (p.1)\n\n| 구분 | MD5 | SHA-256 | 쪽 |\n| 출력 | 128비트 | 256비트 | (p.1) |\n| 블록 | 512비트 | 512비트 | (p.2) |\n\n2. 다음 문장 (p.2)'
 
