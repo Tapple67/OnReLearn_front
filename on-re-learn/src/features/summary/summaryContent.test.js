@@ -1,6 +1,29 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTopics, headingParts, isSubPoint, pageOfReference, parseStudyNote, recordHref, revealScrollTop } from './summaryContent.js'
+import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTables, getSummaryTopics, headingParts, isSubPoint, pageOfReference, parseStudyNote, recordHref, revealScrollTop } from './summaryContent.js'
+
+const TABLE = '### 1.1 비교\n\n1. 문장 (p.1)\n\n| 구분 | MD5 | SHA-256 | 쪽 |\n| 출력 | 128비트 | 256비트 | (p.1) |\n| 블록 | 512비트 | 512비트 | (p.2) |\n\n2. 다음 문장 (p.2)'
+
+test('이어진 표 줄을 시작 줄 번호로 묶는다', () => {
+  const lines = getSummaryLines(TABLE)
+  const tables = getSummaryTables(lines)
+  assert.deepEqual([...tables.keys()], [2])
+  assert.deepEqual(tables.get(2), {
+    headers: ['구분', 'MD5', 'SHA-256', '쪽'],
+    rows: [['출력', '128비트', '256비트', '(p.1)'], ['블록', '512비트', '512비트', '(p.2)']],
+    end: 4,
+  })
+  assert.equal(lines[5].line, '2. 다음 문장 (p.2)')
+})
+
+test('칸 수가 다르거나 머리글만 있는 줄은 표로 보지 않는다', () => {
+  assert.equal(getSummaryTables(getSummaryLines('| 구분 | A |\n| 출력 | 1 | 2 |')).size, 0)
+  assert.equal(getSummaryTables(getSummaryLines('| 구분 | A |')).size, 0)
+})
+
+test('표가 없는 예전 요약은 그대로다', () => {
+  assert.equal(getSummaryTables(getSummaryLines('- 원문 a|b 발췌 (p.1)')).size, 0)
+})
 
 test('현재 항목이 목차 영역에 보이면 스크롤하지 않는다', () => {
   assert.equal(revealScrollTop({ itemTop: 200, itemBottom: 230, viewTop: 100, viewBottom: 500, scrollTop: 40 }), 40)

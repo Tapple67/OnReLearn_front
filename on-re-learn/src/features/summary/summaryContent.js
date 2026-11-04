@@ -86,6 +86,25 @@ export function getSummaryLines(content) {
     });
 }
 
+const tableCells = (line) => line.slice(1, -1).split('|').map((cell) => cell.trim())
+
+// * 표는 여러 줄이지만 제목 id가 줄 번호이므로 줄 목록은 그대로 두고 시작 줄 번호로 묶는다.
+export function getSummaryTables(lines) {
+  const isRow = (index) => index < lines.length && /^\|.*\|$/.test(lines[index].line)
+  const tables = new Map()
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!isRow(start)) continue
+    let end = start
+    while (isRow(end + 1)) end += 1
+    const rows = lines.slice(start, end + 1).map(({ line }) => tableCells(line))
+    if (rows.length >= 2 && rows.every((row) => row.length === rows[0].length)) {
+      tables.set(start, { headers: rows[0], rows: rows.slice(1), end })
+    }
+    start = end
+  }
+  return tables
+}
+
 export function headingParts(heading) {
   const range = heading.match(/^(.*?)\s*·\s*([0-9]+(?:–[0-9]+)?쪽)$/)
   return range ? { title: range[1], pages: range[2] } : { title: heading, pages: '' }

@@ -122,6 +122,49 @@
   line-height: 1.75rem;
 }
 
+/* * 좁은 화면에서는 페이지가 아니라 표만 가로로 움직인다. */
+.tableWrap {
+  margin-inline-start: calc(var(--summary-indent) * var(--summary-depth, 0));
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-rule);
+  overflow-wrap: normal;
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* * 첫 칸은 비교 기준이므로 행 제목처럼 읽히게 한다. */
+.table td:first-child {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.table th:last-child,
+.table td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
 /* * 세부 문장은 핵심 문장에 붙여 한 묶음으로 읽히게 한다. */
 .subPoint {
   margin-top: 0.25rem;
