@@ -3,7 +3,7 @@ import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { startAttempt } from './api/startAttempt.js'
 import { submitAttempt } from './api/attemptWrites.js'
 import { persistAnswers } from './persistAnswers.js'
-import { choiceMark, sheetSummary } from './quizSheet.js'
+import { answerStatus, choiceMark, isAnswered, sheetSummary } from './quizSheet.js'
 import styles from './QuizSheet.module.css'
 import '../auth/auth.css'
 
@@ -102,7 +102,14 @@ function AnswerForm({ attempt }) {
  }
  const disabled = busy || confirm || blocker.state === 'blocked' || error?.status === 409
  const summary = sheetSummary(items)
- return <main className={styles.page}><section className={styles.sheet}>
+ const status = answerStatus(items, responses)
+ // ! 해시 링크는 라우터 이동으로 잡혀 미저장 경고가 뜰 수 있으므로 스크롤만 옮긴다.
+ function goTo(index) {
+  const target = document.getElementById(`question-${index}`)
+  target?.scrollIntoView()
+  target?.focus({ preventScroll: true })
+ }
+ return <main className={styles.page}><div className={styles.layout}><section className={styles.sheet}>
  <header className={styles.header}>
   <h1>{attempt.quizSet.title || '퀴즈 풀이'}</h1>
   <p className={styles.meta}>{summary.count}문항{summary.composition && ` (${summary.composition})`}, 총 {summary.points}점</p>
@@ -111,7 +118,7 @@ function AnswerForm({ attempt }) {
  {!items.length && <p>문항이 없습니다.</p>}
  {items.map((item, index) => {
   const response = responses.get(item.id)
-  return <fieldset key={item.id} className={styles.question} disabled={disabled}>
+  return <fieldset key={item.id} id={`question-${index}`} tabIndex={-1} className={styles.question} disabled={disabled}>
    <legend><span className={styles.stem}><span>{index + 1}.</span>
     <span>{item.question}<span className={styles.points}>[{item.points}점]</span></span></span></legend>
    {item.topic && <p className={styles.topic}>주제: {item.topic}</p>}
@@ -149,7 +156,7 @@ function AnswerForm({ attempt }) {
    <Link className={styles.home} to="/home">학습 홈으로</Link>
   </div>
   {confirm && <section className={styles.confirm} aria-label="제출 확인">
-   <p>미응답 문항도 함께 채점합니다. 제출하시겠습니까?</p>
+   <p>{status.unanswered.length > 0 ? `답하지 않은 ${status.unanswered.length}문항(${status.unanswered.join(', ')}번)도 함께 채점합니다.` : '모든 문항에 답했습니다.'} 제출하시겠습니까?</p>
    <div className={styles.actions}>
     <button disabled={busy} onClick={() => void save(true)}>저장 후 제출</button>
     <button className={styles.secondary} disabled={busy} onClick={() => setConfirm(false)}>제출 취소</button>
@@ -165,5 +172,13 @@ function AnswerForm({ attempt }) {
    </div>
   </section>}
  </footer>
- </section></main>
+ </section>
+ {items.length > 0 && <nav className={styles.board} aria-label="답안 현황">
+  <p className={styles.boardCount}>답한 문항 {status.answered} / {status.total}</p>
+  <ol>{items.map((item, index) => {
+   const answered = isAnswered(item, responses.get(item.id))
+   return <li key={item.id}><button type="button" data-answered={answered} aria-label={`${index + 1}번 문항으로 이동, ${answered ? '답함' : '답하지 않음'}`} onClick={() => goTo(index)}>{index + 1}</button></li>
+  })}</ol>
+ </nav>}
+ </div></main>
 }

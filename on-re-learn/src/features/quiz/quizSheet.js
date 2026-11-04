@@ -5,6 +5,17 @@ export function choiceMark(index) {
   return CHOICE_MARKS[index] ?? `${index + 1}.`
 }
 
+export function isAnswered(item, response) {
+  if (item.type === 'mcq') return Number.isInteger(response?.selectedIndex)
+  if (item.type === 'tf') return typeof response?.value === 'boolean'
+  return typeof response?.text === 'string' && response.text.trim() !== ''
+}
+
+export function answerStatus(items, responses) {
+  const unanswered = items.flatMap((item, index) => isAnswered(item, responses.get(item.id)) ? [] : [index + 1])
+  return { answered: items.length - unanswered.length, total: items.length, unanswered }
+}
+
 export function sheetSummary(items) {
   const composition = Object.entries(TYPE_NAMES)
     .map(([type, name]) => [name, items.filter((item) => item.type === type).length])

@@ -6,9 +6,83 @@
   color: var(--color-ink);
 }
 
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 48rem);
+  justify-content: center;
+  align-items: start;
+}
+
+/* * 좁은 화면에서는 시험지 아래쪽에 붙어 스크롤해도 남고, 번호는 가로로 넘긴다. */
+.board {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+}
+
+.boardCount {
+  margin: 0 0 6px;
+  color: var(--color-ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.board ol {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 6px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.board button {
+  width: 2.25rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--color-field-rule);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.board button:hover {
+  background: var(--color-paper-2);
+}
+
+.board button[data-answered=true] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 48rem) 12rem;
+    gap: 24px;
+  }
+
+  .board {
+    top: 16px;
+    bottom: auto;
+    padding: 12px;
+  }
+
+  .board ol {
+    flex-wrap: wrap;
+    padding-bottom: 0;
+    overflow-x: visible;
+  }
+}
+
 .sheet {
-  max-width: 48rem;
-  margin: 0 auto;
   padding: 40px 48px;
   border: 1px solid var(--color-rule);
   background: var(--color-surface);
@@ -43,6 +117,7 @@
 
 .question {
   min-width: 0;
+  scroll-margin-top: 16px;
   margin: 32px 0 0;
   padding: 0;
   border: 0;
@@ -268,12 +343,7 @@
   }
 
   .stem {
-    grid-template-columns: 1.625rem minmax(0, 1fr);
+    grid-template-columns: 2rem minmax(0, 1fr);
     font-size: 16px;
-  }
-
-  .answer,
-  .topic {
-    margin-inline-start: 1.625rem;
   }
 }

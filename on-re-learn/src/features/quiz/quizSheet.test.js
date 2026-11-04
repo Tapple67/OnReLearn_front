@@ -1,6 +1,27 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { choiceMark, sheetSummary } from './quizSheet.js'
+import { answerStatus, choiceMark, isAnswered, sheetSummary } from './quizSheet.js'
+
+test('고른 값이 있어야 답한 것이다', () => {
+  assert.equal(isAnswered({ type: 'mcq' }, { selectedIndex: 0 }), true)
+  assert.equal(isAnswered({ type: 'mcq' }, { selectedIndex: null }), false)
+  assert.equal(isAnswered({ type: 'tf' }, { value: false }), true)
+  assert.equal(isAnswered({ type: 'tf' }, { value: null }), false)
+  assert.equal(isAnswered({ type: 'short' }, { text: '세마포어' }), true)
+})
+
+test('공백만 적은 단답과 비정상 저장값은 답하지 않은 것이다', () => {
+  assert.equal(isAnswered({ type: 'short' }, { text: '   ' }), false)
+  assert.equal(isAnswered({ type: 'short' }, { text: 3 }), false)
+  assert.equal(isAnswered({ type: 'mcq' }, {}), false)
+  assert.equal(isAnswered({ type: 'mcq' }, undefined), false)
+})
+
+test('현황은 답한 수와 안 답한 문항 번호를 낸다', () => {
+  const items = [{ id: 'a', type: 'mcq' }, { id: 'b', type: 'tf' }, { id: 'c', type: 'short' }]
+  const responses = new Map([['a', { selectedIndex: 1 }], ['b', { value: null }], ['c', { text: '' }]])
+  assert.deepEqual(answerStatus(items, responses), { answered: 1, total: 3, unanswered: [2, 3] })
+})
 
 test('보기 번호는 시험지 표식으로 쓴다', () => {
   assert.equal(choiceMark(0), '①')
