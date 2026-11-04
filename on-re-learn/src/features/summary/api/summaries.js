@@ -25,6 +25,17 @@ export async function getSummary(materialId, signal) {
   // ! Only explicit null means no saved summary; failed reads remain errors.
   return body?.summary === null ? null : validateSummary(body?.summary)
 }
+// * 생성은 창을 닫아도 서버에서 계속되므로, 다시 열었을 때 진행 중인지 확인한다.
+export async function getSummaryJob(materialId, signal) {
+  validateId(materialId)
+  const body = await read(await fetch(`/api/summary/summaries/job?${new URLSearchParams({ materialId })}`, {
+    credentials: 'same-origin', cache: 'no-store', signal, headers: { Accept: 'application/json' },
+  }))
+  if (!['idle', 'running', 'failed'].includes(body?.status) || typeof body.draft !== 'string') {
+    throw new Error('요약 작업 응답이 올바르지 않습니다.')
+  }
+  return body
+}
 export async function generateSummary(materialId, signal, onEvent) {
   validateId(materialId)
   const csrf = await getCsrfToken(signal)

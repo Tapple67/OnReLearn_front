@@ -1,0 +1,121 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import WorkspaceHeader from '../../shared/WorkspaceHeader.jsx'
+import { getMaterials } from '../material/api/getMaterials.js'
+import { generateSummary, getSummary, getSummaryJob } from './api/summaries.js'
+import SummaryContent from './SummaryContent.jsx'
+import { activeHeading, getSummaryOutline, recordHref } from './summaryContent.js'
+import styles from './SummaryPage.module.css'
+
+export default function SummaryPage() {
+  const [params] = useSearchParams()
+  const materialId = params.get('materialId') || ''
+  return <SummaryView key={materialId} materialId={materialId} subjectId={params.get('subjectId') || ''} gradeId={params.get('gradeId') || ''} />
+}
+
+function SummaryView({ materialId, subjectId, gradeId }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  // ! 비용이 드는 생성은 이동 상태로만 시작한다. 주소에 넣으면 새로고침할 때마다 다시 생성된다.
+  const wantsGeneration = useRef(Boolean(location.state?.generate))
+  const [state, setState] = useState({ status: 'loading', summary: null, draft: '' })
+  const [title, setTitle] = useState('')
+  const [active, setActive] = useState(null)
+  const request = useRef(null)
+  const chosenUntil = useRef(0)
+
+  async function load(generate) {
+    if (request.current) return
+    const controller = new AbortController()
+    request.current = controller
+    setState((previous) => ({ ...previous, status: generate ? 'generating' : 'loading', error: '', draft: '' }))
+    try {
+      let joining = generate
+      if (!generate) {
+        const [summary, job] = await Promise.all([getSummary(materialId, controller.signal), getSummaryJob(materialId, controller.signal)])
+        if (controller.signal.aborted) return
+        // * 창을 닫아 둔 사이 진행 중이면 새로 만들지 않고 같은 작업에 붙어 이어 본다.
+        joining = job.status === 'running'
+        setState({ status: joining ? 'generating' : 'ready', summary, draft: '',
+          error: job.status === 'failed' ? '이전 요약 생성이 끝나지 못했습니다. 다시 생성해 주세요.' : '' })
+      }
+      if (!joining) return
+      const summary = await generateSummary(materialId, controller.signal, (event) => {
+        if (!controller.signal.aborted && event.type === 'delta') setState((previous) => ({ ...previous, draft: previous.draft + event.value }))
+      })
+      if (!controller.signal.aborted) setState({ status: 'ready', summary, draft: '' })
+    } catch (error) {
+      // * 생성이 실패해도 저장된 요약은 계속 보여 준다.
+      if (!controller.signal.aborted) setState((previous) => ({ ...previous, status: 'error', error: error.message }))
+    } finally {
+      if (request.current === controller) request.current = null
+    }
+  }
+
+  useEffect(() => {
+    if (!materialId) return undefined
+    const generate = wantsGeneration.current
+    if (generate) navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+    void load(generate)
+    return () => { request.current?.abort(); request.current = null }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 자료가 바뀔 때만 다시 읽는다.
+  }, [materialId])
+
+  useEffect(() => {
+    if (!subjectId) return undefined
+    const controller = new AbortController()
+    getMaterials(subjectId, controller.signal)
+      .then((materials) => { if (!controller.signal.aborted) setTitle(materials?.find((item) => item.id === materialId)?.title || '') })
+      .catch(() => { /* * 제목은 안내용이라 실패해도 요약 표시를 막지 않는다. */ })
+    return () => controller.abort()
+  }, [materialId, subjectId])
+
+  const generating = state.status === 'generating'
+  const content = generating ? state.draft : state.summary?.content || ''
+  const outline = getSummaryOutline(content)
+
+  useEffect(() => {
+    function update() {
+      // * 목차를 누른 직후의 스크롤이 방금 고른 항목을 덮어쓰지 않게 한다.
+      if (Date.now() < chosenUntil.current) return
+      const headings = [...document.querySelectorAll('[id^="summary-"]')].map((element) => ({ id: element.id, top: element.getBoundingClientRect().top }))
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      setActive(activeHeading(headings, window.innerHeight, atBottom))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [content])
+
+  const back = `/subject?${new URLSearchParams({ ...(gradeId ? { gradeId } : {}), ...(subjectId ? { subjectId } : {}), materialId })}`
+  const pageLink = (page) => recordHref({ subjectId, materialId, gradeId }, page)
+
+  return <main className="workspace-page"><WorkspaceHeader />
+    <div className={styles.layout}>
+      <nav className={styles.outline} aria-label="요약 목차">
+        <Link className={styles.back} to={back}>과목으로 돌아가기</Link>
+        {title && <p className={styles.title}>{title}</p>}
+        {outline.length > 0 && <ol>{outline.map((entry) => {
+          const id = `summary-${entry.index}`
+          return <li key={id} data-level={entry.level}>
+            <a href={`#${id}`} aria-current={active === id ? 'true' : undefined} onClick={() => { chosenUntil.current = Date.now() + 800; setActive(id) }}>{entry.title}</a>
+          </li>
+        })}</ol>}
+      </nav>
+      <div className={styles.body}>
+        <div className={styles.actions}>
+          <h1>{title ? `${title} 요약` : '요약'}</h1>
+          <button type="button" disabled={!materialId || generating || state.status === 'loading'} onClick={() => void load(true)}>
+            {generating ? '요약 생성 중…' : state.summary ? '요약 갱신' : '요약 생성'}</button>
+        </div>
+        {!materialId && <p role="alert">자료를 선택해 주세요.</p>}
+        {materialId && state.status === 'loading' && <p role="status">요약을 불러오는 중입니다.</p>}
+        {generating && <p role="status">{state.draft ? '근거가 확인된 문장부터 표시합니다…' : 'AI가 요약을 준비하고 있습니다…'} 창을 닫아도 생성은 계속됩니다.</p>}
+        {state.error && <p role="alert">{state.error}</p>}
+        {state.status === 'ready' && !state.summary && <p className="workspace-empty">저장된 요약이 없습니다. 요약을 생성해 주세요.</p>}
+        {/* ! AI 글은 텍스트로만 표시하고 생성된 HTML을 넣지 않는다. */}
+        {content && <SummaryContent content={content} pageLink={pageLink} />}
+      </div>
+    </div>
+  </main>
+}

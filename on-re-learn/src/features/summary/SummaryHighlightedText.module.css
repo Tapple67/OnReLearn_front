@@ -11,3 +11,21 @@
   color: var(--color-accent);
   font-weight: 500;
 }
+
+.chip {
+  display: inline-block;
+  margin-inline-start: 0.25rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-input);
+  background: var(--color-selection);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+a.chip:hover {
+  background: var(--color-selection-hover);
+  color: var(--color-accent-deep);
+}

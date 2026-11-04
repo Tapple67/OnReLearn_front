@@ -6,7 +6,7 @@ import styles from "./SummaryContent.module.css";
 
 
 /** 정규화된 요약 줄을 제목·목록·문단 구조로 구분해 읽기 좋은 본문으로 렌더링한다. */
-export default function SummaryContent({ content }) {
+export default function SummaryContent({ content, pageLink }) {
   const lines = getSummaryLines(content);
 
   return (
@@ -14,12 +14,13 @@ export default function SummaryContent({ content }) {
       <div className={styles.content}>
         {lines.map(({ line, depth }, lineIndex) => {
           const indentation = { "--summary-depth": depth };
+          const headingId = `summary-${lineIndex}`;
           const note = parseStudyNote(line);
           if (note) {
             return (
               <aside key={lineIndex} className={`${styles.studyNote} ${styles[note.kind]}`} style={indentation} aria-label={note.label}>
                 <strong>{note.label}</strong>
-                <p><SummaryHighlightedText text={note.text} /></p>
+                <p><SummaryHighlightedText text={note.text} pageLink={pageLink} /></p>
               </aside>
             );
           }
@@ -35,7 +36,7 @@ export default function SummaryContent({ content }) {
           if (line.startsWith("## ")) {
             const title = line.replace(/^##\s+/, "");
             return (
-              <h3 key={lineIndex} className={styles.sectionHeading}>
+              <h3 key={lineIndex} id={headingId} className={styles.sectionHeading}>
                 <SummaryHighlightedText text={title} />
               </h3>
             );
@@ -44,7 +45,7 @@ export default function SummaryContent({ content }) {
           if (line.startsWith("### ")) {
             const title = line.replace(/^###\s+/, "");
             return (
-              <h4 key={lineIndex} className={styles.subsectionHeading}>
+              <h4 key={lineIndex} id={headingId} className={styles.subsectionHeading}>
                 <SummaryHighlightedText text={title} />
               </h4>
             );
@@ -54,7 +55,7 @@ export default function SummaryContent({ content }) {
             const item = line.replace(/^[-*]\s+/, "");
             return (
               <div key={lineIndex} className={styles.indentedItem} style={indentation}>
-                <SummaryBulletItem item={item} />
+                <SummaryBulletItem item={item} pageLink={pageLink} />
               </div>
             );
           }
@@ -65,7 +66,7 @@ export default function SummaryContent({ content }) {
               <div key={lineIndex} className={styles.orderedItem} style={indentation}>
                 <span className={styles.orderedMarker}>{orderedMatch[1]}</span>
                 <span>
-                  <SummaryHighlightedText text={orderedMatch[2]} />
+                  <SummaryHighlightedText text={orderedMatch[2]} pageLink={pageLink} />
                 </span>
               </div>
             );
@@ -73,7 +74,7 @@ export default function SummaryContent({ content }) {
 
           return (
             <p key={lineIndex} className={styles.paragraph} style={indentation}>
-              <SummaryHighlightedText text={line} />
+              <SummaryHighlightedText text={line} pageLink={pageLink} />
             </p>
           );
         })}

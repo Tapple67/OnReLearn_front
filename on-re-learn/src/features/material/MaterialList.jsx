@@ -162,7 +162,7 @@ export default function MaterialList({ subjectId, sidebar }) {
   </section>
   <PanelDivider side="right" />
   <section className="workspace-panel panel-content" aria-label="선택 자료 학습 콘텐츠">
-    {selected ? <LearningContentPanel key={selected.id} material={selected} /> : <><h2>콘텐츠</h2>
+    {selected ? <LearningContentPanel key={selected.id} material={selected} subjectId={subjectId} /> : <><h2>콘텐츠</h2>
       <div className="legacy-create-actions"><button disabled>요약 생성</button><button disabled>퀴즈 생성</button></div>
       <p className="workspace-empty">자료를 선택해 주세요.</p></>}
   </section></div></>

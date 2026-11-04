@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { getSummary, generateSummary } from '../summary/api/summaries.js'
-import SummaryContent from '../summary/SummaryContent.jsx'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { getSummary } from '../summary/api/summaries.js'
 import { getSummaryTopics, formatTopicChip } from '../summary/summaryContent.js'
 import { getQuizSets, generateQuizSet, renameQuizSet, deleteQuizSet } from '../quiz/api/quizSets.js'
 import { defaultQuizCounts, parseQuizCounts } from '../quiz/quizSpecForm.js'
 import ActionsMenu from '../../shared/ActionsMenu.jsx'
 import Modal from '../../shared/Modal.jsx'
 
-export default function LearningContentPanel({ material }) {
+export default function LearningContentPanel({ material, subjectId }) {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const gradeId = params.get('gradeId')
+  const summaryUrl = `/summary?${new URLSearchParams({ materialId: material.id, subjectId, ...(gradeId ? { gradeId } : {}) })}`
   const [data, setData] = useState({ status: 'loading', summary: null, quizzes: [] })
   const [revision, setRevision] = useState(0)
   const [filter, setFilter] = useState('all')
@@ -16,9 +19,7 @@ export default function LearningContentPanel({ material }) {
   const [modal, setModal] = useState(null)
   const [title, setTitle] = useState('')
   const [counts, setCounts] = useState({ mcqCount: '2', tfCount: '1', shortCount: '0' })
-  const [draft, setDraft] = useState('')
   const [stage, setStage] = useState('preparing')
-  const [streamDone, setStreamDone] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const active = useRef(null)
@@ -31,13 +32,13 @@ export default function LearningContentPanel({ material }) {
     return () => { controller.abort(); active.current?.abort() }
   }, [material.id, revision])
 
-  async function run(work, keepOpen = false) {
+  async function run(work) {
     if (active.current || busy) return
     const controller = new AbortController(); active.current = controller; setBusy(true); setError('')
     let committed = false
     try {
       await work(controller.signal); committed = true
-      if (!controller.signal.aborted && !keepOpen) setModal(null)
+      if (!controller.signal.aborted) setModal(null)
       const [summary, quizzes] = await Promise.all([getSummary(material.id, controller.signal), getQuizSets(material.id, controller.signal)])
       if (!controller.signal.aborted) setData({ status: 'ready', summary, quizzes })
     } catch (cause) { if (!controller.signal.aborted) setError(committed ? '변경은 완료됐지만 목록을 갱신하지 못했습니다. 다시 조회해 주세요.' : cause.message) }
@@ -48,15 +49,8 @@ export default function LearningContentPanel({ material }) {
     try { const spec = parseQuizCounts(counts); setStage('preparing'); void run((signal) => generateQuizSet(material.id, { spec, signal, onEvent: event => { if (!signal.aborted && event.type === 'stage') setStage(event.value) } })) }
     catch (cause) { setError(cause.message) }
   }
-  function summarize() {
-    setDraft(''); setStreamDone(false); setModal({ mode: 'streaming' })
-    void run(async signal => {
-      const result = await generateSummary(material.id, signal, event => {
-        if (!signal.aborted && event.type === 'delta') setDraft(previous => previous + event.value)
-      })
-      if (!signal.aborted) { setDraft(result.content); setStreamDone(true) }
-    }, true)
-  }
+  // * 생성은 요약 페이지에서 시작한다. 이동 상태로 넘겨 새로고침으로 다시 생성되지 않게 한다.
+  const summarize = () => navigate(summaryUrl, { state: { generate: true } })
   const ready = data.status === 'ready' && !busy
   const quizzes = [...data.quizzes].sort((a, b) => (Date.parse(a.createdAt) - Date.parse(b.createdAt)) * (order === 'latest' ? -1 : 1))
   return <>
@@ -71,7 +65,7 @@ export default function LearningContentPanel({ material }) {
     {data.status === 'error' || error ? <button type="button" disabled={busy} onClick={() => { setError(''); setRevision((v) => v + 1) }}>목록 다시 조회</button> : null}
     {filter !== 'quiz' && data.summary && <article className="legacy-content-card"><h3>{material.title} 요약</h3>
       <p className="legacy-card-meta">{getSummaryTopics(data.summary.content).map(formatTopicChip).join(', ')}</p>
-      <div className="workspace-actions"><button type="button" onClick={() => setModal({ mode: 'summary' })}>열람</button></div></article>}
+      <div className="workspace-actions"><Link to={summaryUrl}>열람</Link></div></article>}
     {filter !== 'summary' && quizzes.map((quiz) => <article className="legacy-content-card" key={quiz.id}>
       {quiz.grounded === false && <p>원문 검증 강화 전 생성본입니다. 새 퀴즈를 생성해 주세요.</p>}<h3>{quiz.title || '제목 없는 퀴즈'}</h3>
       <ActionsMenu label={`${quiz.title || '퀴즈'} 작업 메뉴`}><button type="button" disabled={busy} onClick={() => { setTitle(quiz.title || ''); setError(''); setModal({ mode: 'edit', quiz }) }}>수정</button>
@@ -83,9 +77,7 @@ export default function LearningContentPanel({ material }) {
           : <button type="button" disabled>결과</button>}</div>
     </article>)}
     {ready && ((filter === 'summary' && !data.summary) || (filter === 'quiz' && !quizzes.length) || (filter === 'all' && !data.summary && !quizzes.length)) && <p className="workspace-empty">요약이나 퀴즈를 생성하면 여기에 표시됩니다.</p>}
-    {modal && <Modal size={['summary', 'streaming'].includes(modal.mode) ? 'reading' : 'default'} title={['summary', 'streaming'].includes(modal.mode) ? `${material.title} 요약` : modal.mode === 'generate' ? '퀴즈 생성' : modal.mode === 'edit' ? '퀴즈 수정' : '퀴즈 삭제'} busy={busy} onClose={() => setModal(null)}>
-      {modal.mode === 'streaming' && <><p role="status">{streamDone ? '요약 생성·저장을 완료했습니다.' : error ? '요약 생성이 중단됐습니다. 아래는 원문 대조를 통과했지만 아직 저장되지 않은 발췌입니다.' : '원문 근거가 확인된 문단부터 표시합니다…'}</p><SummaryContent content={draft} /></>}
-      {modal.mode === 'summary' && <SummaryContent content={data.summary.content} />}
+    {modal && <Modal title={modal.mode === 'generate' ? '퀴즈 생성' : modal.mode === 'edit' ? '퀴즈 수정' : '퀴즈 삭제'} busy={busy} onClose={() => setModal(null)}>
       {modal.mode === 'generate' && <p>PDF를 바탕으로 개념의 차이와 적용을 묻습니다.</p>}
       {modal.mode === 'generate' && <form onSubmit={generate}><fieldset disabled={busy}><legend>문항 수</legend><button type="button" onClick={() => setCounts({ mcqCount: '2', tfCount: '1', shortCount: '0' })}>빠르게 3문항</button><button type="button" onClick={() => setCounts({ ...defaultQuizCounts })}>기본 10문항</button>
         {Object.entries({ mcqCount: '객관식', tfCount: 'OX', shortCount: '단답형' }).map(([key, label]) => <label key={key}>{label}<input inputMode="numeric" value={counts[key]} onChange={(event) => setCounts((old) => ({ ...old, [key]: event.target.value }))} /></label>)}

@@ -11,6 +11,7 @@ import RecordPage from './features/record/RecordPage.jsx'
 import QuizResultPage from './features/quiz/QuizResultPage.jsx'
 import QuizTakePage from './features/quiz/QuizTakePage.jsx'
 import MaterialStatsPage from './features/stats/MaterialStatsPage.jsx'
+import SummaryPage from './features/summary/SummaryPage.jsx'
 import './App.css'
 
 // * 첫 화면은 인증 상태에 따라 홈이나 로그인으로 보낸다. 쿠키가 HTTP-only라 서버에 묻는다.
@@ -93,6 +94,7 @@ export default function App() {
       <Route path="/quiz/take" element={<QuizTakePage />} />
       <Route path="/quiz/result" element={<QuizResultPage />} />
       <Route path="/stats" element={<MaterialStatsPage />} />
+      <Route path="/summary" element={<SummaryPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

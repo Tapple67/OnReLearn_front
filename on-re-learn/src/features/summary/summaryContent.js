@@ -85,6 +85,35 @@ export function getSummaryLines(content) {
     });
 }
 
+// * 목차의 index는 getSummaryLines의 줄 번호이고, 본문 제목의 id와 같은 값을 쓴다.
+export function getSummaryOutline(content) {
+  const outline = []
+  getSummaryLines(content).forEach(({ line }, index) => {
+    const heading = line.match(/^(##|###)\s+(.+)$/)
+    if (!heading) return
+    const range = heading[2].match(/^(.*?)\s*·\s*([0-9]+(?:–[0-9]+)?쪽)$/)
+    outline.push({ index, level: heading[1].length - 1, title: range ? range[1] : heading[2], pages: range ? range[2] : '' })
+  })
+  return outline
+}
+
+export function activeHeading(headings, viewportHeight, atBottom) {
+  if (!headings.length) return null
+  if (atBottom) return headings[headings.length - 1].id
+  const passed = headings.filter(({ top }) => top <= viewportHeight * 0.3)
+  return (passed.length ? passed[passed.length - 1] : headings[0]).id
+}
+
+export function pageOfReference(reference) {
+  const page = reference.match(/^\(?p\.\s*([0-9]+)/i)
+  return page ? Number(page[1]) : null
+}
+
+export function recordHref({ subjectId, materialId, gradeId }, page) {
+  if (!subjectId || !materialId || !page) return null
+  return `/record?${new URLSearchParams({ subjectId, materialId, ...(gradeId ? { gradeId } : {}), page: String(page) })}`
+}
+
 export function parseKeywordDescription(item) {
   const boldMatch = item.match(/^\*\*([^*]+)\*\*:\s*(.+)$/);
   if (boldMatch) {

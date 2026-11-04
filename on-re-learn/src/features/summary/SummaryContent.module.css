@@ -69,12 +69,33 @@
 }
 
 .subsectionHeading {
-  margin-inline-start: var(--summary-indent);
   margin-top: 1.5rem;
-  color: var(--color-muted);
+  margin-bottom: 0;
+  padding-top: 0.75rem;
+  color: var(--color-ink);
   font-size: clamp(1.125rem, 2vw, 1.3rem);
-  font-weight: 600;
-  line-height: 1.5rem;
+  font-weight: 700;
+  line-height: 1.75rem;
+  scroll-margin-top: 1rem;
+}
+
+.subsectionHeading::before {
+  content: "";
+  display: block;
+  width: 1.75rem;
+  margin-bottom: 0.75rem;
+  border-top: var(--rule-bar) solid var(--color-ink);
+}
+
+.sectionHeading {
+  scroll-margin-top: 1rem;
+}
+
+/* * 첫 절은 바로 위에 페이지 제목이 있어 구분선이 필요 없다. */
+.article .sectionHeading:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .indentedItem,
@@ -85,10 +106,8 @@
 
 .orderedItem {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background-color: var(--color-surface);
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.5rem;
   color: var(--color-ink-2);
   font-size: 1rem;
   line-height: 1.75rem;
@@ -96,7 +115,8 @@
 
 .orderedMarker {
   color: var(--color-muted);
-  font-weight: 600;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .paragraph {

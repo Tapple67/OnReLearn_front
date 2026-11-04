@@ -1,6 +1,61 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseStudyNote } from './summaryContent.js'
+import { activeHeading, getSummaryLines, getSummaryOutline, pageOfReference, parseStudyNote, recordHref } from './summaryContent.js'
+
+test('현재 위치는 화면 윗부분을 지난 마지막 제목이고, 맨 끝에서는 마지막 제목이다', () => {
+  const headings = [{ id: 'a', top: -300 }, { id: 'b', top: 100 }, { id: 'c', top: 700 }]
+  assert.equal(activeHeading(headings, 900, false), 'b')
+  assert.equal(activeHeading(headings, 900, true), 'c')
+  assert.equal(activeHeading([{ id: 'a', top: 600 }, { id: 'b', top: 800 }], 900, false), 'a')
+  assert.equal(activeHeading([], 900, false), null)
+})
+
+const CONTENT = `## 1. 해시 함수 · 1–5쪽
+
+### 1.1 정의
+
+1. **해시 함수**는 고정 길이 값을 만든다. (p.1)
+
+  a. 결과를 해시 값이라 부른다. (p.2)
+
+### 1.2 용도
+
+1. 체크섬에 쓴다. (p.3)
+
+## 2. 전자 서명 · 6쪽
+
+- 서명은 원문 발췌 항목이다. (p.6)`
+
+test('목차는 절과 소제목을 본문 줄과 같은 순서의 번호로 만든다', () => {
+  const outline = getSummaryOutline(CONTENT)
+  assert.deepEqual(outline.map(({ level, title, pages }) => [level, title, pages]), [
+    [1, '1. 해시 함수', '1–5쪽'], [2, '1.1 정의', ''], [2, '1.2 용도', ''], [1, '2. 전자 서명', '6쪽'],
+  ])
+  const lines = getSummaryLines(CONTENT)
+  for (const entry of outline) assert.ok(lines[entry.index].line.includes(entry.title))
+})
+test('제목이 없는 예전 요약은 빈 목차다', () => {
+  assert.deepEqual(getSummaryOutline('- 원문 발췌 (p.1)'), [])
+})
+test('세부 문장은 핵심 문장보다 한 단계 들여쓴다', () => {
+  const lines = getSummaryLines(CONTENT)
+  const parent = lines.find(({ line }) => line.startsWith('1. **해시'))
+  const child = lines.find(({ line }) => line.startsWith('a. '))
+  assert.equal(child.depth, parent.depth + 1)
+})
+test('페이지 표시에서 이동할 쪽을 읽는다', () => {
+  assert.equal(pageOfReference('(p.6)'), 6)
+  assert.equal(pageOfReference('(p. 12)'), 12)
+  assert.equal(pageOfReference('(p.3-5)'), 3)
+  assert.equal(pageOfReference('p.7'), 7)
+  assert.equal(pageOfReference('[3]'), null)
+})
+test('기록 화면 주소는 과목을 알 때만 만든다', () => {
+  assert.equal(recordHref({ subjectId: 's', materialId: 'm&x' }, 4), '/record?subjectId=s&materialId=m%26x&page=4')
+  assert.equal(recordHref({ subjectId: 's', materialId: 'm', gradeId: 'g' }, 4), '/record?subjectId=s&materialId=m&gradeId=g&page=4')
+  assert.equal(recordHref({ materialId: 'm' }, 4), null)
+  assert.equal(recordHref({ subjectId: 's', materialId: 'm' }, null), null)
+})
 
 test('labels make clear which notes are PDF excerpts and which are AI-written', () => {
   assert.deepEqual(parseStudyNote('> 쉽게 풀어보면 · 같은 열쇠예요.'), { kind: 'ai', label: '쉽게 풀어보면 · AI 설명', text: '같은 열쇠예요.' })
