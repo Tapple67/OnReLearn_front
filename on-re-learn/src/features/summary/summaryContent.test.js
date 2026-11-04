@@ -62,6 +62,10 @@ test('알파벳 표식만 세부 문장으로 묶는다', () => {
   assert.equal(isSubPoint('12)'), false)
 })
 
+test('콘텐츠 카드의 주제 목록에 원문에서 확인할 쪽은 넣지 않는다', () => {
+  assert.deepEqual(getSummaryTopics('## 1. 해시 함수 · 1–5쪽\n\n## 원문에서 확인할 쪽\n\n(p.2)'), ['1. 해시 함수 · 1–5쪽'])
+})
+
 test('콘텐츠 카드의 주제 목록에 학습 목표는 넣지 않는다', () => {
   assert.deepEqual(getSummaryTopics('## 학습 목표\n\n- 목표\n\n## 1. 해시 함수 · 1–5쪽\n\n## 2. 전자 서명 · 6쪽'), ['1. 해시 함수 · 1–5쪽', '2. 전자 서명 · 6쪽'])
 })
