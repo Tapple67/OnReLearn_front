@@ -97,7 +97,22 @@
   padding-inline: 2.5rem;
 }
 
+/* * 데스크톱은 목차가 항상 보이므로 모바일에서만 쓴다. */
+.toOutline {
+  display: none;
+}
+
 @media (max-width: 1023px) {
+  .toOutline {
+    display: block;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

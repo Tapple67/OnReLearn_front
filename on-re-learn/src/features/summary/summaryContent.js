@@ -113,6 +113,15 @@ export function activeHeading(headings, viewportHeight, atBottom) {
   return (passed.length ? passed[passed.length - 1] : headings[0]).id
 }
 
+const REVEAL_MARGIN = 48
+
+// * 목차 영역 안에서만 움직인다. scrollIntoView는 모바일에서 본문까지 끌어올린다.
+export function revealScrollTop({ itemTop, itemBottom, viewTop, viewBottom, scrollTop }) {
+  if (itemTop < viewTop) return Math.max(0, scrollTop - (viewTop - itemTop) - REVEAL_MARGIN)
+  if (itemBottom > viewBottom) return scrollTop + (itemBottom - viewBottom) + REVEAL_MARGIN
+  return scrollTop
+}
+
 export function pageOfReference(reference) {
   const page = reference.match(/^\(?p\.\s*([0-9]+)/i)
   return page ? Number(page[1]) : null

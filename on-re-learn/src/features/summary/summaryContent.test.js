@@ -1,6 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTopics, headingParts, isSubPoint, pageOfReference, parseStudyNote, recordHref } from './summaryContent.js'
+import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTopics, headingParts, isSubPoint, pageOfReference, parseStudyNote, recordHref, revealScrollTop } from './summaryContent.js'
+
+test('현재 항목이 목차 영역에 보이면 스크롤하지 않는다', () => {
+  assert.equal(revealScrollTop({ itemTop: 200, itemBottom: 230, viewTop: 100, viewBottom: 500, scrollTop: 40 }), 40)
+})
+
+test('현재 항목이 목차 영역 밖이면 앞뒤 항목이 보이게 여유를 두고 스크롤한다', () => {
+  assert.equal(revealScrollTop({ itemTop: 480, itemBottom: 510, viewTop: 100, viewBottom: 500, scrollTop: 40 }), 40 + 10 + 48)
+  assert.equal(revealScrollTop({ itemTop: 90, itemBottom: 120, viewTop: 100, viewBottom: 500, scrollTop: 300 }), 300 - 10 - 48)
+})
+
+test('목차 스크롤은 0 아래로 내려가지 않는다', () => {
+  assert.equal(revealScrollTop({ itemTop: 90, itemBottom: 120, viewTop: 100, viewBottom: 500, scrollTop: 20 }), 0)
+})
 
 test('절 제목에서 쪽 범위를 분리한다', () => {
   assert.deepEqual(headingParts('1. 해시 함수 · 1–5쪽'), { title: '1. 해시 함수', pages: '1–5쪽' })

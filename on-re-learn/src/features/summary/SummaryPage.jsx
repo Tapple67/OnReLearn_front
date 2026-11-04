@@ -4,7 +4,7 @@ import WorkspaceHeader from '../../shared/WorkspaceHeader.jsx'
 import { getMaterials } from '../material/api/getMaterials.js'
 import { generateSummary, getSummary, getSummaryJob } from './api/summaries.js'
 import SummaryContent from './SummaryContent.jsx'
-import { activeHeading, getSummaryOutline, recordHref } from './summaryContent.js'
+import { activeHeading, getSummaryOutline, recordHref, revealScrollTop } from './summaryContent.js'
 import styles from './SummaryPage.module.css'
 
 export default function SummaryPage() {
@@ -23,6 +23,8 @@ function SummaryView({ materialId, subjectId, gradeId }) {
   const [active, setActive] = useState(null)
   const request = useRef(null)
   const chosenUntil = useRef(0)
+  const outlineRef = useRef(null)
+  const [pastOutline, setPastOutline] = useState(false)
 
   async function load(generate) {
     if (request.current) return
@@ -76,6 +78,7 @@ function SummaryView({ materialId, subjectId, gradeId }) {
 
   useEffect(() => {
     function update() {
+      setPastOutline(outlineRef.current.getBoundingClientRect().bottom < 0)
       // * 목차를 누른 직후의 스크롤이 방금 고른 항목을 덮어쓰지 않게 한다.
       if (Date.now() < chosenUntil.current) return
       const headings = [...document.querySelectorAll('[id^="summary-"]')].map((element) => ({ id: element.id, top: element.getBoundingClientRect().top }))
@@ -87,12 +90,21 @@ function SummaryView({ materialId, subjectId, gradeId }) {
     return () => window.removeEventListener('scroll', update)
   }, [content])
 
+  useEffect(() => {
+    const view = outlineRef.current
+    const item = view.querySelector('a[aria-current=true]')
+    if (!item) return
+    const box = view.getBoundingClientRect()
+    const place = item.getBoundingClientRect()
+    view.scrollTop = revealScrollTop({ itemTop: place.top, itemBottom: place.bottom, viewTop: box.top, viewBottom: box.bottom, scrollTop: view.scrollTop })
+  }, [active])
+
   const back = `/subject?${new URLSearchParams({ ...(gradeId ? { gradeId } : {}), ...(subjectId ? { subjectId } : {}), materialId })}`
   const pageLink = (page) => recordHref({ subjectId, materialId, gradeId }, page)
 
   return <main className="workspace-page"><WorkspaceHeader />
     <div className={styles.layout}>
-      <nav className={styles.outline} aria-label="요약 목차">
+      <nav ref={outlineRef} className={styles.outline} aria-label="요약 목차">
         <Link className={styles.back} to={back}>과목으로 돌아가기</Link>
         {title && <p className={styles.title}>{title}</p>}
         {outline.length > 0 && <ol>{outline.map((entry) => {
@@ -117,5 +129,6 @@ function SummaryView({ materialId, subjectId, gradeId }) {
         {content && <SummaryContent content={content} pageLink={pageLink} />}
       </div>
     </div>
+    {pastOutline && <button type="button" className={styles.toOutline} onClick={() => outlineRef.current.scrollIntoView()}>목차</button>}
   </main>
 }
