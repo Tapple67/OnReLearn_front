@@ -21,6 +21,7 @@ globalThis.fetch = async (input, options = {}) => {
     { id: 'material-b', week: 2, title: '합성 자료 B' },
   ])
   if (url.pathname === '/api/materials/file_url') return Response.json({ signedUrl: `https://record-fixture.invalid/${url.searchParams.get('materialId')}.pdf` })
+  if (url.pathname === '/api/notes/pages') return Response.json({ pages: [...notes.values()].filter((note) => note.content.trim()).map((note) => note.page) })
   if (url.pathname === '/api/notes') {
     if (options.method === 'POST') {
       const body = JSON.parse(options.body)

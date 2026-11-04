@@ -49,7 +49,7 @@ export default function AccountPage() {
 
   return (
     <main className="auth-page">
-      <section className="auth-card" aria-live="polite">
+      <section className="auth-card auth-card-account" aria-live="polite">
         <p className="auth-eyebrow">ON RE:LEARN</p>
         {state.status === 'loading' && <p>로그인 상태를 확인하고 있습니다.</p>}
         {state.status === 'ready' && <>

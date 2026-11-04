@@ -5,4 +5,5 @@
 @import "./shared/hallmark/tokens.css";
 @import "./shared/hallmark/base.css";
 :root { font-family: var(--font-body); color: var(--color-ink); background: var(--color-paper); font-synthesis: none; text-rendering: optimizeLegibility; }
-body { margin: 0; min-width: 320px; }
+/* * 한글은 단어 단위로 줄바꿈하고, 공백 없는 긴 문자열만 끊어 넘침을 막는다. */
+body { margin: 0; min-width: 320px; word-break: keep-all; overflow-wrap: break-word; }

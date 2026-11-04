@@ -47,7 +47,7 @@ export default function MaterialSummary({ materialId }) {
       {state.notice && <p role="status">{state.notice}</p>}
       {state.status === 'ready' && !state.summary && <p>저장된 요약이 없습니다.</p>}
       {state.summary && <>
-        <p>저장된 요약입니다. 자료나 노트를 수정했다면 갱신해 주세요.</p>
+        <p>저장된 요약입니다. 자료나 메모를 수정했다면 갱신해 주세요.</p>
         {/* ! Render AI text as escaped text; never inject generated HTML. */}
         <SummaryContent content={state.summary.content} />
       </>}

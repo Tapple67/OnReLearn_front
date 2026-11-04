@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { getNote, saveNote } from './api/notes.js'
 
-export default function NoteEditor({ materialId, page }) {
+export default function NoteEditor({ materialId, page, onSaved }) {
   const [state, setState] = useState({ status: 'loading', content: '', saved: '', message: '' })
   const [revision, setRevision] = useState(0)
   const pending = useRef(null)
@@ -27,6 +27,7 @@ export default function NoteEditor({ materialId, page }) {
     setState((current) => ({ ...current, status: 'saving', message: '' }))
     pending.current = saveNote(materialId, page, content).then(() => {
       setState((current) => ({ ...current, status: 'ready', saved: content, message: '저장했습니다.' }))
+      onSaved?.(page, content)
       return true
     }).catch((error) => {
       // ! 저장 실패 시 입력과 dirty 상태를 유지한다. 자동으로 다음 페이지로 이동하지 않는다.
@@ -34,7 +35,7 @@ export default function NoteEditor({ materialId, page }) {
       return false
     }).finally(() => { pending.current = null })
     return pending.current
-  }, [dirty, materialId, page, state.content])
+  }, [dirty, materialId, onSaved, page, state.content])
 
   useEffect(() => {
     if (blocker.state !== 'blocked') { attempted.current = null; return }
@@ -51,20 +52,21 @@ export default function NoteEditor({ materialId, page }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
-  return <section aria-label="페이지 노트">
-    <div className="legacy-panel-title"><h3>사용자 기록</h3><button type="button" disabled={!dirty || state.status !== 'ready' || blocker.state === 'blocked'} onClick={() => void save()}>{state.status === 'saving' ? '저장 중…' : '저장'}</button></div>
-    {state.status === 'loading' && <p>노트를 불러오는 중입니다.</p>}
+  return <section aria-label="페이지 메모" className="record-note">
+    <div className="record-note-head"><h2>{page}쪽 메모</h2><button type="button" disabled={!dirty || state.status !== 'ready' || blocker.state === 'blocked'} onClick={() => void save()}>{state.status === 'saving' ? '저장 중…' : '저장'}</button></div>
+    {state.status === 'loading' && <p>메모를 불러오는 중입니다.</p>}
     {state.status === 'load-error' ? <>
       <p role="alert">{state.message}</p>
-      <button type="button" onClick={() => setRevision((value) => value + 1)}>노트 다시 불러오기</button>
+      <button type="button" onClick={() => setRevision((value) => value + 1)}>메모 다시 불러오기</button>
     </> : <>
-      <textarea id="page-note" aria-label="현재 페이지 메모" placeholder="현재 페이지에 대한 메모" rows={10} value={state.content}
+      <textarea id="page-note" aria-label={`${page}쪽 메모`} placeholder="어려운 점이나 궁금한 점을 적어 보세요." rows={10} value={state.content}
         disabled={state.status !== 'ready' || blocker.state === 'blocked'}
         onChange={(event) => setState((current) => ({ ...current, content: event.target.value, message: '' }))} />
       <p role="status">{state.message || (dirty ? '저장하지 않은 변경이 있습니다.' : '')}</p>
+      <p>요약과 퀴즈를 만들 때 이 메모를 함께 봅니다.</p>
     </>}
     {blocker.state === 'blocked' && state.status !== 'saving' && <>
-      <p>노트를 저장한 후 이동합니다.</p>
+      <p>메모를 저장한 후 이동합니다.</p>
       <button type="button" onClick={() => void save().then((ok) => { if (ok) blocker.proceed() })}>저장 후 이동 다시 시도</button>
       <button type="button" onClick={() => blocker.reset()}>이동 취소</button>
     </>}

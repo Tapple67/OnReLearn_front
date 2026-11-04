@@ -1,19 +1,31 @@
-.stats-page { min-height: 100vh; box-sizing: border-box; padding: 2rem 1rem; background: #f8fafc; color: #0f172a; }
-.stats-shell { max-width: 70rem; margin: 0 auto; }
-.stats-eyebrow { color: #0369a1; font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
-.stats-shell h1 { margin: .25rem 0 1rem; }
-.stats-shell button { margin: .75rem 0; }
-.stats-hero, .stats-panel, .stats-metric { background: white; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1rem 1.25rem; }
-.stats-hero { margin: 1rem 0; background: #eff6ff; }
-.stats-hero h2 { margin: .25rem 0; }
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-bottom: .75rem; }
-.stats-metric { margin: 0; }
-.stats-metric dt { color: #475569; }
-.stats-metric dd { font-size: 1.4rem; font-weight: 700; margin: .25rem 0 0; }
-.stats-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
-.stats-panel h3 { margin: .25rem 0 1rem; }
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (by request; muted selection; Korean system fonts) · redesign: restyle
+ * nav: kept workspace shell · signature: subject/material/content three-panel workbench · states: existing loading, empty, error, selected, disabled
+ * posture: restrained · almanac: ruled sheets on slate · v2.0.0 */
+/* Hallmark · pre-emit critique: weakest: decorative material competing with study content; flat sheets and two rule weights carry the theme */
+
+.stats-page { min-height: 100dvh; padding: 32px 16px; background: var(--color-paper); color: var(--color-ink-2); }
+.stats-shell { max-width: 1120px; min-width: 0; margin: auto; }
+.stats-eyebrow { font-size: var(--text-sm); color: var(--color-muted); letter-spacing: normal; }
+.stats-shell h1 { margin: 8px 0 24px; font-size: clamp(24px,4vw,32px); line-height: 1.4; text-wrap: balance; }
+.stats-shell button { margin: 12px 0; font-size: var(--text-sm); }
+.stats-hero, .stats-panel { min-width: 0; padding: 24px; background: var(--color-surface); border: 0; border-top: 2px solid var(--color-ink); border-radius: 0; overflow-wrap: anywhere; }
+.stats-hero { margin: 16px 0; }
+.stats-hero h2 { margin: 4px 0; font-size: 20px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(144px,1fr)); gap: 1px; margin: 16px 0 24px; background: var(--color-rule); border-top: 2px solid var(--color-rule-strong); }
+.stats-metric { min-width: 0; padding: 16px; margin: 0; background: var(--color-surface); }
+.stats-metric dt { color: var(--color-muted); font-size: var(--text-sm); }
+.stats-metric dd { margin: 8px 0 0; font-family: var(--font-outlier); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stats-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 16px; }
+.stats-panel h3 { margin: 0 0 16px; font-size: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--color-rule); }
 .stats-panel dl { margin: 0; }
-.stats-row { display: flex; justify-content: space-between; gap: 1rem; margin: .65rem 0; }
-.stats-row dd { margin: 0; font-weight: 600; }
-.stats-panel li { margin: .5rem 0; }
-.stats-panel small { display: block; color: #475569; }
+.stats-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+.stats-row dd { margin: 0 0 0 auto; font-family: var(--font-outlier); font-variant-numeric: tabular-nums; text-align: right; }
+.stats-panel :is(ul,ol) { padding-left: 20px; }
+.stats-panel li { margin: 12px 0; }
+.stats-panel small { display: block; color: var(--color-muted); font-size: var(--text-sm); }
+.stats-shell :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+@media(max-width:480px) { .stats-page { padding: 24px 12px; } .stats-hero, .stats-panel { padding: 20px 16px; } }
+
+.stats-shell>a { display: inline-flex; align-items: center; min-height: var(--control-height); margin-right: 16px; }
+.stats-shell>button { background: transparent; color: var(--color-ink); border-color: var(--color-field-rule); }
+.stats-shell>button:hover:not(:disabled) { background: var(--color-paper-2); }

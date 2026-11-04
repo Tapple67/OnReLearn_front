@@ -19,7 +19,11 @@ export async function readGenerationStream(response, onEvent) {
         const data = frame.split('\n').filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n')
         if (!data) continue
         const event = JSON.parse(data)
-        if (event.type === 'error') throw new Error(event.message || '생성이 중단됐습니다.')
+        if (event.type === 'error') {
+          // * Stage and code are fixed server diagnostics, safe to show so failures can be told apart.
+          const detail = [event.stage, event.code].filter(Boolean).join(' · ')
+          throw new Error((event.message || '생성이 중단됐습니다.') + (detail ? ` (${detail})` : ''))
+        }
         if (event.type === 'done') { result = event.value; completed = true }
         else onEvent(event)
       }

@@ -60,24 +60,23 @@ export default function LearningContentPanel({ material }) {
   const ready = data.status === 'ready' && !busy
   const quizzes = [...data.quizzes].sort((a, b) => (Date.parse(a.createdAt) - Date.parse(b.createdAt)) * (order === 'latest' ? -1 : 1))
   return <>
-    <h2>컨텐츠</h2>
+    <h2>콘텐츠</h2>
     <div className="legacy-create-actions"><button type="button" disabled={!ready} onClick={summarize}>{busy ? '처리 중…' : data.summary ? '요약 갱신' : '요약 생성'}</button>
-      <button type="button" disabled={!ready} onClick={() => { setModal({ mode: 'generate' }); setError('') }}>퀴즈</button></div>
+      <button type="button" disabled={!ready} onClick={() => { setModal({ mode: 'generate' }); setError('') }}>퀴즈 생성</button></div>
     <div className="legacy-content-toolbar"><div className="workspace-tabs" role="group" aria-label="콘텐츠 유형 필터">
       {[['all', '전체'], ['summary', '요약본'], ['quiz', '퀴즈']].map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}</div>
       <select aria-label="콘텐츠 정렬 기준" value={order} onChange={(event) => setOrder(event.target.value)}><option value="latest">최신순</option><option value="oldest">오래된순</option></select></div>
-    {data.status === 'loading' && <p>컨텐츠를 불러오는 중입니다.</p>}
+    {data.status === 'loading' && <p>콘텐츠를 불러오는 중입니다.</p>}
     {(data.error || error) && <p role="alert">{error || data.error}</p>}
     {data.status === 'error' || error ? <button type="button" disabled={busy} onClick={() => { setError(''); setRevision((v) => v + 1) }}>목록 다시 조회</button> : null}
     {filter !== 'quiz' && data.summary && <article className="legacy-content-card"><h3>{material.title} 요약</h3>
-      <div className="legacy-topic-chips">{getSummaryTopics(data.summary.content).map((topic) => <span key={topic}>{formatTopicChip(topic)}</span>)}</div>
+      <p className="legacy-card-meta">{getSummaryTopics(data.summary.content).map(formatTopicChip).join(', ')}</p>
       <div className="workspace-actions"><button type="button" onClick={() => setModal({ mode: 'summary' })}>열람</button></div></article>}
     {filter !== 'summary' && quizzes.map((quiz) => <article className="legacy-content-card" key={quiz.id}>
-      <span className="legacy-badge">퀴즈 · {quiz.itemCount}문항</span>{quiz.grounded === false && <p>원문 검증 강화 전 생성본입니다. 새 퀴즈를 생성해 주세요.</p>}<h3>{quiz.title || '제목 없는 퀴즈'}</h3>
+      {quiz.grounded === false && <p>원문 검증 강화 전 생성본입니다. 새 퀴즈를 생성해 주세요.</p>}<h3>{quiz.title || '제목 없는 퀴즈'}</h3>
       <ActionsMenu label={`${quiz.title || '퀴즈'} 작업 메뉴`}><button type="button" disabled={busy} onClick={() => { setTitle(quiz.title || ''); setError(''); setModal({ mode: 'edit', quiz }) }}>수정</button>
         <button type="button" disabled={busy} onClick={() => { setError(''); setModal({ mode: 'delete', quiz }) }}>삭제</button></ActionsMenu>
-      <time dateTime={quiz.createdAt}>{new Date(quiz.createdAt).toLocaleString('ko-KR')}</time>
-      <p>{quiz.latestAttempt ? quiz.latestAttempt.status === 'IN_PROGRESS' ? '풀이 중' : quiz.latestAttempt.score === null ? '제출 완료' : `완료 · ${quiz.latestAttempt.score}점` : '미풀이'}</p>
+      <p className="legacy-card-meta">{quiz.itemCount}문항, {quiz.latestAttempt ? quiz.latestAttempt.status === 'IN_PROGRESS' ? '풀이 중' : quiz.latestAttempt.score === null ? '제출 완료' : `완료 ${quiz.latestAttempt.score}점` : '미풀이'}, <time dateTime={quiz.createdAt}>{new Date(quiz.createdAt).toLocaleDateString('ko-KR')}</time></p>
       <div className="workspace-actions"><Link to={`/quiz/take?${new URLSearchParams({ quizSetId: quiz.id })}`}>풀기</Link>
         {quiz.latestAttempt && ['SUBMITTED', 'GRADED'].includes(quiz.latestAttempt.status)
           ? <Link to={`/quiz/result?${new URLSearchParams({ attemptId: quiz.latestAttempt.id })}`}>결과</Link>

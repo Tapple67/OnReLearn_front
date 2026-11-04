@@ -1,5 +1,5 @@
 
-import { getSummaryLines } from "./summaryContent.js";
+import { getSummaryLines, parseStudyNote } from "./summaryContent.js";
 import { SummaryBulletItem } from "./SummaryBulletItem.jsx";
 import { SummaryHighlightedText } from "./SummaryHighlightedText.jsx";
 import styles from "./SummaryContent.module.css";
@@ -14,12 +14,12 @@ export default function SummaryContent({ content }) {
       <div className={styles.content}>
         {lines.map(({ line, depth }, lineIndex) => {
           const indentation = { "--summary-depth": depth };
-          const note = line.match(/^> (학습 메모|내 메모|추가 설명) · (.*)$/);
+          const note = parseStudyNote(line);
           if (note) {
             return (
-              <aside key={lineIndex} className={styles.studyNote} style={indentation} aria-label={note[1]}>
-                <strong>{note[1] === "추가 설명" ? "추가 설명 · PDF 발췌" : note[1]}</strong>
-                <p><SummaryHighlightedText text={note[2]} /></p>
+              <aside key={lineIndex} className={`${styles.studyNote} ${styles[note.kind]}`} style={indentation} aria-label={note.label}>
+                <strong>{note.label}</strong>
+                <p><SummaryHighlightedText text={note.text} /></p>
               </aside>
             );
           }

@@ -11,5 +11,9 @@ test('handles split UTF8 and frame boundaries and returns only completed result'
 })
 test('partial response and server failures are not successful generation', async () => {
   await assert.rejects(readGenerationStream(new Response('data: {"type":"delta","value":"partial"}\n\n'), () => {}), /중단/)
-  await assert.rejects(readGenerationStream(new Response('data: {"type":"error","message":"실패"}\n\n'), () => {}), /실패/)
+  await assert.rejects(readGenerationStream(new Response('data: {"type":"error","message":"실패"}\n\n'), () => {}), { message: '실패' })
+})
+test('server failure message names the failed stage and diagnostic code', async () => {
+  const frame = 'data: {"type":"error","status":502,"stage":"grounding","code":"QUIZ_GROUNDING","message":"실패"}\n\n'
+  await assert.rejects(readGenerationStream(new Response(frame), () => {}), { message: '실패 (grounding · QUIZ_GROUNDING)' })
 })

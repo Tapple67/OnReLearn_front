@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { getNote, saveNote } from './notes.js'
+import { getNote, getNotePages, saveNote } from './notes.js'
 
 const originalFetch = globalThis.fetch
 const originalDocument = globalThis.document
@@ -27,6 +27,24 @@ test('조회는 위치와 취소 신호를 전달하고 명시적 null만 미작
     globalThis.fetch = async () => Response.json(body)
     await assert.rejects(getNote('sample', 2), /응답/)
   }
+})
+
+test('메모 페이지 목록은 자료와 취소 신호를 전달하고 잘못된 응답을 빈 목록으로 바꾸지 않는다', async () => {
+  const signal = new AbortController().signal
+  globalThis.fetch = async (url, options) => {
+    const request = new URL(url, 'https://test.invalid')
+    assert.equal(request.pathname, '/api/notes/pages')
+    assert.equal(request.searchParams.get('materialId'), 'a&b')
+    assert.equal(options.signal, signal)
+    assert.equal(options.cache, 'no-store')
+    return Response.json({ pages: [3, 4] })
+  }
+  assert.deepEqual(await getNotePages('a&b', signal), [3, 4])
+  for (const body of [{}, { pages: null }, { pages: [0] }, { pages: ['3'] }]) {
+    globalThis.fetch = async () => Response.json(body)
+    await assert.rejects(getNotePages('sample'), /응답/)
+  }
+  await assert.rejects(getNotePages(' '), /자료/)
 })
 
 test('저장은 CSRF를 전달하고 공백과 빈 내용을 보존한다', async () => {

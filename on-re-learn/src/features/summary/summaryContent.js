@@ -1,3 +1,16 @@
+// * Labels keep source excerpts, the learner's memos and AI-written explanations visibly apart.
+const STUDY_NOTES = {
+  "학습 메모": { kind: "memo", label: "학습 메모" },
+  "내 메모": { kind: "memo", label: "내 메모" },
+  "추가 설명": { kind: "source", label: "추가 설명 · PDF 발췌" },
+  "쉽게 풀어보면": { kind: "ai", label: "쉽게 풀어보면 · AI 설명" },
+};
+
+export function parseStudyNote(line) {
+  const match = line.match(/^> (학습 메모|내 메모|추가 설명|쉽게 풀어보면) · (.*)$/);
+  return match ? { ...STUDY_NOTES[match[1]], text: match[2] } : null;
+}
+
 export function isMemoSummarySection(title) {
   return title.includes("메모") || title.includes("사용자");
 }

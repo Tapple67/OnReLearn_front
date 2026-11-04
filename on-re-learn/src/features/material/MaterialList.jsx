@@ -101,15 +101,15 @@ export default function MaterialList({ subjectId, sidebar }) {
 
   return <>
     <nav className="workspace-mobile-nav" aria-label="작업 영역">
-      {[['subjects', '학기/과목'], ['materials', '파일'], ['content', '컨텐츠']].map(([id, label]) =>
+      {[['subjects', '학기/과목'], ['materials', '자료'], ['content', '콘텐츠']].map(([id, label]) =>
         <button key={id} type="button" aria-pressed={mobilePanel === id} onClick={() => setMobilePanel(id)}>{label}</button>)}
     </nav>
     <div className="workspace-columns" data-panel={mobilePanel}>
     <aside className="workspace-panel panel-subjects">{sidebar}</aside>
     <PanelDivider side="left" />
     <section className="workspace-panel panel-materials" aria-live="polite">
-    <h2>파일</h2>
-    <button type="button" className="legacy-file-add" onClick={() => fileInput.current?.click()}>파일 추가</button>
+    <h2>자료</h2>
+    <button type="button" className="legacy-file-add" onClick={() => fileInput.current?.click()}>자료 추가</button>
     <input ref={fileInput} type="file" accept="application/pdf" hidden
       onChange={(event) => { const chosen = event.target.files?.[0]; event.target.value = ''; if (chosen) { setFile(chosen); setTitle(chosen.name.replace(/\.pdf$/i, '')); setUploadOpen(true) } }} />
     {deletionNotice && <p role={deletionNotice.failed ? 'alert' : 'status'}>{deletionNotice.message}</p>}
@@ -124,8 +124,8 @@ export default function MaterialList({ subjectId, sidebar }) {
           <strong>{material.title}</strong><small>{material.week}주차</small></button>
         <div className="legacy-row-actions">
         {' '}<Link to={`/record?${new URLSearchParams({ subjectId, materialId: material.id,
-          ...(params.get('gradeId') ? { gradeId: params.get('gradeId') } : {}) })}`} aria-label={`${material.title} 파일 기록 열기`}>기록</Link>
-        <ActionsMenu label={`${material.title} 파일 작업 메뉴`}>
+          ...(params.get('gradeId') ? { gradeId: params.get('gradeId') } : {}) })}`} aria-label={`${material.title} 학습 열기`}>학습</Link>
+        <ActionsMenu label={`${material.title} 자료 작업 메뉴`}>
         {' '}<Link to={`/stats?${new URLSearchParams({ subjectId, materialId: material.id,
           ...(params.get('gradeId') ? { gradeId: params.get('gradeId') } : {}) })}`}>학습 통계 보기</Link>
         {' '}<MaterialEditor material={material} onSaved={() => setRevision((value) => value + 1)} />
@@ -142,7 +142,7 @@ export default function MaterialList({ subjectId, sidebar }) {
         </ActionsMenu></div>
       </li>)}</ul>)}
     <PendingMaterialDeletions compact revision={revision} onFinished={deletionFinished} />
-    {state.status === 'ready' && uploadOpen && <Modal title="파일 추가" busy={uploadState.status === 'pending'} onClose={() => setUploadOpen(false)}><form onSubmit={handleUpload}>
+    {state.status === 'ready' && uploadOpen && <Modal title="자료 추가" busy={uploadState.status === 'pending'} onClose={() => setUploadOpen(false)}><form onSubmit={handleUpload}>
       <h3>PDF 자료 추가</h3>
       <label htmlFor="material-week">주차</label>
       <input id="material-week" type="number" min="1" step="1" required value={week}
@@ -162,8 +162,8 @@ export default function MaterialList({ subjectId, sidebar }) {
   </section>
   <PanelDivider side="right" />
   <section className="workspace-panel panel-content" aria-label="선택 자료 학습 콘텐츠">
-    {selected ? <LearningContentPanel key={selected.id} material={selected} /> : <><h2>컨텐츠</h2>
-      <div className="legacy-create-actions"><button disabled>요약 생성</button><button disabled>퀴즈</button></div>
-      <p className="workspace-empty">파일을 선택해 주세요.</p></>}
+    {selected ? <LearningContentPanel key={selected.id} material={selected} /> : <><h2>콘텐츠</h2>
+      <div className="legacy-create-actions"><button disabled>요약 생성</button><button disabled>퀴즈 생성</button></div>
+      <p className="workspace-empty">자료를 선택해 주세요.</p></>}
   </section></div></>
 }

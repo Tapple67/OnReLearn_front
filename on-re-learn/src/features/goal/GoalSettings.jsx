@@ -121,7 +121,7 @@ export default function GoalSettings() {
       {saveError && <p role="alert" className="auth-error">{saveError}</p>}
       {saved && <p role="status">목표를 저장했습니다.</p>}
     </form>}
-    {state.status === 'ready' && confirmedGoal && <QuizGoalProgress key={progressVersion} goal={confirmedGoal} />}
-    {state.status === 'ready' && confirmedGoal && <MaterialGoalProgress key={progressVersion} goal={confirmedGoal} />}
+    {state.status === 'ready' && confirmedGoal && <QuizGoalProgress key={`quiz-${progressVersion}`} goal={confirmedGoal} />}
+    {state.status === 'ready' && confirmedGoal && <MaterialGoalProgress key={`material-${progressVersion}`} goal={confirmedGoal} />}
   </section>
 }

@@ -31,7 +31,7 @@ function Attempt({ quizSetId }) {
   return () => controller.abort()
  }, [quizSetId, revision, navigate])
  if (state.status === 'ready') return <AnswerForm attempt={state.value} />
- return <main className="auth-page"><section className="auth-card">
+ return <main className="auth-page"><section className="auth-card auth-card-study">
  <h1>퀴즈 풀이</h1>
  {!quizSetId.trim() ? <p role="alert">풀이할 퀴즈를 선택해 주세요.</p> : state.status === 'loading'
   ? <p role="status">풀이를 불러오는 중입니다.</p> : <>
@@ -99,7 +99,7 @@ function AnswerForm({ attempt }) {
   setNotice(''); setError(null)
  }
  const disabled = busy || confirm || blocker.state === 'blocked' || error?.status === 409
- return <main className="auth-page"><section className="auth-card">
+ return <main className="auth-page"><section className="auth-card auth-card-study">
  <h1>{attempt.quizSet.title || '퀴즈 풀이'}</h1>
  <p>답안을 저장한 후 제출합니다. 제출 후에는 수정할 수 없습니다.</p>
  {!items.length && <p>문항이 없습니다.</p>}
@@ -130,7 +130,7 @@ function AnswerForm({ attempt }) {
  <p role="status">{busy ? '답안을 처리하는 중입니다.' : notice || (dirty ? '저장하지 않은 답안이 있습니다.' : '')}</p>
  {error && <p role="alert">{error.message}</p>}
  {error?.status === 409 && <Link to={resultUrl(attempt.attemptId)}>완료된 결과 확인</Link>}
- <button disabled={disabled || !dirty} onClick={() => void save()}>답안 저장</button>
+ <button className="study-action-secondary" disabled={disabled || !dirty} onClick={() => void save()}>답안 저장</button>
  <button disabled={disabled} onClick={() => setConfirm(true)}>제출하기</button>
  {confirm && <section aria-label="제출 확인">
   <p>미응답 문항도 함께 채점합니다. 제출하시겠습니까?</p>

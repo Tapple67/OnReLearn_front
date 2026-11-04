@@ -1,9 +1,13 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (by request; muted selection; Korean system fonts) · redesign: restyle
+ * nav: kept workspace shell · signature: subject/material/content three-panel workbench · states: existing loading, empty, error, selected, disabled
+ * posture: restrained · almanac: ruled sheets on slate · v2.0.0 */
+/* Hallmark · pre-emit critique: weakest: decorative material competing with study content; flat sheets and two rule weights carry the theme */
 .strong {
-  color: #020617;
+  color: var(--color-ink);
   font-weight: 600;
 }
 
 .reference {
-  color: #6366f1;
+  color: var(--color-accent);
   font-weight: 500;
 }

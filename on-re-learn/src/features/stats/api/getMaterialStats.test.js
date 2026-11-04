@@ -13,7 +13,7 @@ const sample = () => ({
   understanding: { level: 'NONE', label: '통계 없음', message: '아직 제출된 퀴즈 결과가 없습니다.' },
   typeStats: { mcq: emptyAccuracy(), tf: emptyAccuracy(), short: emptyAccuracy() },
   purposeStats: { GENERAL: emptyPurpose(), WRONG_REVIEW: emptyPurpose(), WEAK_TOPIC: emptyPurpose() },
-  trend: [], weakTopics: [], recommendations: ['먼저 이 파일에 대해 퀴즈를 풀어보세요.'],
+  trend: [], weakTopics: [], recommendations: ['먼저 이 자료에 대해 퀴즈를 풀어보세요.'],
 })
 afterEach(() => { globalThis.fetch = originalFetch })
 

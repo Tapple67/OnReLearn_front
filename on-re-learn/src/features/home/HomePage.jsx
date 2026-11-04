@@ -11,6 +11,7 @@ import Modal from '../../shared/Modal.jsx'
 export default function HomePage() {
   const [state, setState] = useState({ status: 'loading' })
   const [revision, setRevision] = useState(0)
+  const [recentRevision, setRecentRevision] = useState(0)
   const [modal, setModal] = useState(false)
   const [grade, setGrade] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,7 +37,7 @@ export default function HomePage() {
   }
   const home = state.home
   return <main className="workspace-page"><WorkspaceHeader />
-    <div className="legacy-home-container"><header className="legacy-home-heading"><p>대시보드</p><h1>학습 홈</h1><p>현재 학기를 중심으로 학습 흐름을 관리해 보세요.</p></header>
+    <div className="legacy-home-container"><header className="legacy-home-heading"><h1>학습 홈</h1><p>현재 학기를 중심으로 학습 흐름을 관리해 보세요.</p></header>
       {state.status === 'loading' && <p>현재 학기를 확인하고 있습니다.</p>}
       {state.status === 'error' && <><p role="alert">{state.message}</p><button onClick={() => setRevision((v) => v + 1)}>다시 조회</button></>}
       {state.status === 'unauthorized' && <Link to="/login">로그인이 필요합니다.</Link>}
@@ -48,7 +49,10 @@ export default function HomePage() {
             : <p>등록된 과목이 없습니다. 과목을 추가해 보세요.</p>}
           <PendingMaterialDeletions compact />
         </section>
-        <aside className="workspace-panel legacy-recent"><h2>최근 활동</h2><RecentMaterialStudy limit={5} /><RecentQuiz /></aside>
+        <aside className="workspace-panel legacy-recent"><h2>최근 활동</h2>
+          {/* * 키를 바꿔 다시 마운트하면 두 목록이 함께 다시 조회된다. */}
+          <RecentMaterialStudy key={`study-${recentRevision}`} limit={5} compact /><RecentQuiz key={`quiz-${recentRevision}`} />
+          <button type="button" className="legacy-recent-refresh" onClick={() => setRecentRevision((value) => value + 1)}>최근 활동 새로고침</button></aside>
       </div>}
     </div>
     {modal && <Modal title="현재 학기 변경" busy={busy} onClose={() => setModal(false)}><form onSubmit={change}><label>학기 선택<select value={grade} disabled={busy} onChange={(event) => setGrade(event.target.value)}>{home.grades.map((item) => <option key={item.id} value={item.id}>{item.year}-{item.term}</option>)}</select></label>

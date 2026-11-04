@@ -29,10 +29,10 @@ export default function MaterialDeleteButton({ materialId, title, retry = false,
   }
 
   if (retry) return <button type="button" className="workspace-danger" disabled={pending} onClick={remove}>
-    {pending ? '삭제 중...' : '파일 삭제 재시도'}
+    {pending ? '삭제 중...' : '자료 삭제 재시도'}
   </button>
   if (!confirming) return <button type="button" onClick={() => setConfirming(true)}>삭제</button>
-  return <Modal title="파일 삭제" busy={pending} onClose={() => setConfirming(false)}>
+  return <Modal title="자료 삭제" busy={pending} onClose={() => setConfirming(false)}>
     <span>“{title}” 자료와 PDF를 삭제할까요? 되돌릴 수 없습니다.</span>
     <button type="button" className="workspace-danger" disabled={pending} onClick={remove}>{pending ? '삭제 중...' : '삭제 확인'}</button>
     <button type="button" disabled={pending} onClick={() => setConfirming(false)}>취소</button>

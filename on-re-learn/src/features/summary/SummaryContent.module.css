@@ -1,14 +1,34 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (by request; muted selection; Korean system fonts) · redesign: restyle
+ * nav: kept workspace shell · signature: subject/material/content three-panel workbench · states: existing loading, empty, error, selected, disabled
+ * posture: restrained · almanac: ruled sheets on slate · v2.0.0 */
+/* Hallmark · pre-emit critique: weakest: decorative material competing with study content; flat sheets and two rule weights carry the theme */
 .studyNote {
   margin-inline-start: calc(var(--summary-indent) * (var(--summary-depth, 0) + 1));
   padding: 0.65rem 0.9rem;
-  border-inline-start: 3px solid var(--color-focus, #6366f1);
-  border-radius: 0 6px 6px 0;
-  background: var(--color-paper-2, #eef2ff);
+  border-radius: 0;
   overflow-wrap: anywhere;
 }
 
 .studyNote p {
   margin: 0.25rem 0 0;
+}
+
+/* * 출처를 모양으로도 구분한다: 원문은 본문과 같은 선, 메모는 면, 원문 대조를 거치지 않은 AI 설명만 강조색 테두리. */
+.source {
+  border-inline-start: 2px solid var(--color-rule);
+}
+
+.memo {
+  border-inline-start: 2px solid var(--color-field-rule);
+  background: var(--color-paper-2);
+}
+
+.ai {
+  border: 1px solid var(--color-accent);
+}
+
+.ai strong {
+  color: var(--color-accent-deep);
 }
 
 .article {
@@ -17,28 +37,32 @@
   padding: 1.25rem;
   margin-right: auto;
   margin-left: auto;
-  background-color: #fff;
-  color: #0f172a;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
 }
 
 .content > :not([hidden]) ~ :not([hidden]) {
   margin-top: 0.875rem;
 }
 
-.mainHeading {
-  padding-bottom: 1rem;
-  color: #020617;
+/* ! 모달은 DOM상 .workspace-panel 안에 있다. .article로 명시도를 올려 패널 제목 규칙이 요약 위계를 덮지 못하게 한다. */
+.article .mainHeading {
+  margin: 0;
+  padding: 0 0 1rem;
+  border-bottom: 0;
+  color: var(--color-ink);
   font-size: clamp(1.6rem, 3vw, 2rem);
   font-weight: 700;
   line-height: 1.375;
   letter-spacing: 0;
 }
 
-.sectionHeading {
+.article .sectionHeading {
   padding-top: 1.5rem;
   margin-top: 2rem;
-  border-top: 1px solid #e2e8f0;
-  color: #020617;
+  margin-bottom: 0;
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-ink);
   font-size: clamp(1.35rem, 2.5vw, 1.65rem);
   font-weight: 700;
   line-height: 1.375;
@@ -47,7 +71,7 @@
 .subsectionHeading {
   margin-inline-start: var(--summary-indent);
   margin-top: 1.5rem;
-  color: #475569;
+  color: var(--color-muted);
   font-size: clamp(1.125rem, 2vw, 1.3rem);
   font-weight: 600;
   line-height: 1.5rem;
@@ -64,19 +88,19 @@
   grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
-  background-color: #fff;
-  color: #334155;
+  background-color: var(--color-surface);
+  color: var(--color-ink-2);
   font-size: 1rem;
   line-height: 1.75rem;
 }
 
 .orderedMarker {
-  color: #64748b;
+  color: var(--color-muted);
   font-weight: 600;
 }
 
 .paragraph {
-  color: #334155;
+  color: var(--color-ink-2);
   font-size: 1rem;
   line-height: 1.75rem;
 }
@@ -86,3 +110,7 @@
     padding: 2rem 2.5rem;
   }
 }
+
+.article { min-width: 0; background: transparent; overflow-wrap: anywhere; }
+.mainHeading, .sectionHeading { text-wrap: balance; font-weight: 600; }
+@media(max-width:480px) { .article { padding: 12px 0; } }

@@ -12,7 +12,7 @@
 .workspace-header nav { display:flex; align-items:center; gap:24px; max-width:1440px; margin:auto; font-size:14px; }
 .workspace-account { display:flex; align-items:center; gap:20px; margin-left:auto; }
 .workspace-account button { background:none; padding:8px; color:var(--color-ink); font-size:14px; }
-.workspace-page a { color:var(--color-ink); text-underline-offset:3px; }
+.workspace-page a { color:var(--color-ink); }
 .workspace-header nav a { text-decoration:none; }
 .workspace-columns { display:grid; grid-template-columns:minmax(0,var(--left-col,33fr)) 8px minmax(0,var(--mid-col,34fr)) 8px minmax(0,var(--right-col,33fr)); gap:0; padding:12px 16px; max-width:1440px; height:calc(100vh - 70px); margin:auto; box-sizing:border-box; align-items:stretch; }
 .workspace-panel { min-width:0; background:var(--color-surface); border:1px solid var(--color-rule); border-radius:8px; padding:12px; box-sizing:border-box; min-height:0; overflow:auto; scrollbar-gutter:stable; }
@@ -40,12 +40,6 @@
 .workspace-status { padding:24px; }
 .workspace-mobile-nav { display:none; }
 .workspace-upload { border-top:1px solid var(--color-paper-2); margin-top:20px; padding-top:16px; }
-.workspace-record { grid-template-columns:minmax(0,6fr) 8px minmax(0,4fr); max-width:none; padding:12px; }
-.workspace-record>.panel-pdf { grid-column:1; }
-.workspace-record>.panel-notes { grid-column:3; }
-.workspace-pdf { background:var(--color-paper-2); }
-.workspace-pdf [aria-label="PDF 뷰어"]>div:first-child { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-.workspace-pdf [aria-label="PDF 뷰어"] label { margin:0; }
 .workspace-panel [hidden] { display:none; }
 .home-workspace { display:grid; grid-template-columns:1.05fr 1fr 1fr; gap:20px; padding:24px; max-width:1600px; margin:auto; align-items:start; }
 .home-workspace .workspace-panel { max-height:none; min-height:400px; }
@@ -60,7 +54,6 @@
   .workspace-header { padding:16px; gap:16px; flex-wrap:wrap; }
   .workspace-columns { padding:12px; }
   .workspace-panel { padding:16px; }
-  .workspace-record { grid-template-columns:minmax(0,6fr) 8px minmax(0,4fr); }
 }
 @media(max-width:1023px) {
   .home-workspace { grid-template-columns:1fr; padding:12px; }
@@ -70,7 +63,6 @@
   .workspace-mobile-nav button { flex:1; padding:8px 4px; background:var(--color-paper-2); color:var(--color-ink); font-size:13px; }
   .workspace-mobile-nav button[aria-pressed=true] { background:var(--color-accent); color:var(--color-surface); }
   .workspace-columns { display:block; }
-  .workspace-record>.panel-notes { margin-top:12px; }
   .legacy-panel-divider { display:none; }
   .workspace-panel { max-height:none; min-height:60vh; }
   .workspace-columns[data-panel=subjects]>.workspace-panel:not(.panel-subjects),
@@ -137,13 +129,8 @@
 .legacy-home-subjects a { display:block; padding:20px; border:1px solid var(--color-paper-2); border-radius:12px; text-decoration:none; }
 .legacy-recent ul { list-style:none; padding:0; }
 .legacy-recent li { padding:8px 0; border-bottom:1px solid var(--color-paper-2); font-size:13px; }
-.legacy-viewer-heading { display:grid!important; grid-template-columns:1fr auto 1fr; align-items:center; margin-bottom:12px; }
-.legacy-viewer-heading strong small { display:block; color:var(--color-ink); font-weight:400; }
-.workspace-record .workspace-pdf { padding:8px; }
-.workspace-record [aria-label="PDF 뷰어"]>div:nth-child(2) { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--color-paper-2); padding-top:8px; }
-.workspace-record .panel-notes textarea { height:calc(100vh - 220px); border:0; resize:none; background:var(--color-surface); }
-.legacy-drawer-backdrop { position:fixed; z-index:30; inset:52px 0 0; padding:0; background:transparent; cursor:default; }
-.legacy-record-drawer { position:fixed; z-index:40; left:12px; top:64px; width:320px; height:calc(100vh - 76px); box-shadow:0 20px 45px var(--color-backdrop); }
+.legacy-drawer-backdrop { position:fixed; z-index:30; inset:65px 0 0; padding:0; background:transparent; cursor:default; }
+.legacy-record-drawer { position:fixed; z-index:40; left:12px; top:65px; width:320px; height:calc(100dvh - 77px); box-shadow:0 20px 45px var(--color-backdrop); }
 .legacy-sidebar-controls { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
 .legacy-sidebar-controls select { flex:1; width:0; padding:8px; font-size:12px; }
 .legacy-sidebar-controls label { margin:0; padding:8px; white-space:nowrap; }
@@ -163,7 +150,8 @@
 .workspace-header nav a, .workspace-account button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-height); padding: 8px 12px; border-radius: var(--radius-input); font-size: var(--text-sm); font-weight: 600; }
 .workspace-header nav a[aria-current=page] { background: var(--color-accent-soft); color: var(--color-accent-deep); }
 .workspace-account { gap: 8px; }
-.workspace-columns { max-width: var(--container); height: calc(100dvh - 64px); padding: 16px 24px; }
+/* * 65px는 실제 헤더 높이(nav 48 + 위아래 패딩 16 + 아래 선 1)다. 다르면 페이지 스크롤바가 하나 더 생긴다. */
+.workspace-columns { max-width: var(--container); height: calc(100dvh - 65px); padding: 16px 24px; }
 .workspace-panel { background: var(--color-surface); border-color: var(--color-rule); border-radius: var(--radius-card); padding: 20px; }
 .workspace-panel h2 { font-size: 18px; line-height: 1.5; font-weight: 700; margin: 0 0 20px; }
 .workspace-panel h3 { font-size: 16px; line-height: 1.5; font-weight: 650; }
@@ -218,7 +206,7 @@
 .workspace-modal { border: 0; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); }
 .workspace-modal fieldset { min-width: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-input); padding: 16px; }
 .workspace-modal fieldset>button { margin: 0 8px 8px 0; }
-.workspace-modal>header h2 { overflow-wrap: anywhere; }
+.workspace-modal>header h2 { padding: 0; border: 0; overflow-wrap: anywhere; }
 .workspace-modal>header button { flex-shrink: 0; }
 .legacy-panel-divider { background: transparent; position: relative; }
 .legacy-panel-divider::after { content: ''; position: absolute; inset: 40% 3px; background: var(--color-rule); border-radius: 4px; }
@@ -307,21 +295,21 @@
 
 /* * Almanac: 회청색 바탕, 밝은 페이지, 두 구분선 두께로 구성하는 학습 작업대. */
 .workspace-page { background: var(--color-paper); color: var(--color-ink-2); }
-.workspace-header { background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-ink); }
+.workspace-header { background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .workspace-header nav a, .workspace-account button { border-radius: 2px; }
 .workspace-columns:not(.workspace-record) { grid-template-columns: minmax(0,var(--left-col,33fr)) 16px minmax(0,var(--mid-col,34fr)) 16px minmax(0,var(--right-col,33fr)); padding-block: 24px; }
 .workspace-columns:not(.workspace-record)>.legacy-panel-divider { width: 16px; }
 .workspace-panel { background: var(--color-surface); border: 0; border-top: var(--rule-bar) solid var(--color-ink); border-radius: 0; padding: 24px; box-shadow: none; }
-.workspace-panel h2 { font-size: 20px; font-weight: 600; line-height: 1.5; padding: 0 0 16px; margin-bottom: 24px; border-bottom: var(--rule-bar) solid var(--color-rule-strong); }
+.workspace-panel h2 { font-size: 20px; font-weight: 600; line-height: 1.5; padding: 0; margin-bottom: 16px; border: 0; }
 .workspace-panel h3 { line-height: 1.6; font-weight: 600; }
 .workspace-items { border-top: var(--rule-hair) solid var(--color-rule); }
-.workspace-items>li { padding: 16px 0; border-inline-start: 2px solid transparent; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.workspace-items>li { padding: 8px 0; border-inline-start: 2px solid transparent; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .workspace-items>li:has([aria-current=page]) { background: var(--color-selection); border-inline-start-color: var(--color-selection-border); box-shadow: none; }
 .legacy-panel-title { margin-top: 32px; }
 .legacy-content-card { padding-block: 24px; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .legacy-content-card>.workspace-menu { top: 24px; }
 .workspace-panel button, .workspace-modal button, .workspace-actions>a, .legacy-row-actions>a, .workspace-menu>summary {
- min-height: var(--control-height); border: var(--rule-hair) solid var(--color-field-rule); border-radius: 2px;
+ min-height: var(--control-height); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px;
  background: transparent; color: var(--color-ink); box-shadow: none; text-shadow: none; font-weight: 500;
 }
 .workspace-items>li>.workspace-select, .workspace-items>li>.workspace-select:hover:not(:disabled) { border: 0; background: transparent; box-shadow: none; }
@@ -331,8 +319,8 @@
 .workspace-header nav a[aria-current=page]:hover, .legacy-grade-grid button[aria-pressed=true]:hover:not(:disabled), .workspace-tabs button[aria-pressed=true]:hover:not(:disabled), .workspace-mobile-nav button[aria-pressed=true]:hover:not(:disabled) { background: var(--color-selection-hover); color: var(--color-selection-ink); }
 .legacy-create-actions button:first-child, .workspace-modal button[type=submit] { background: var(--color-primary); color: var(--color-primary-ink); border-color: var(--color-primary); }
 .legacy-create-actions button:first-child:hover:not(:disabled), .workspace-modal button[type=submit]:hover:not(:disabled) { background: var(--color-primary-hover); }
-.workspace-panel .legacy-file-add { min-height: 56px; border: var(--rule-hair) dashed var(--color-field-rule); background: var(--color-paper-2); border-radius: 2px; }
-.legacy-content-toolbar { padding-bottom: 16px; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.workspace-panel .legacy-file-add { min-height: 56px; border: var(--rule-hair) dashed var(--color-field-rule); background: transparent; border-radius: 2px; }
+.legacy-content-toolbar { padding-bottom: 8px; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .legacy-badge, .legacy-topic-chips span { background: var(--color-paper-2); border-radius: 2px; }
 .workspace-empty { background: var(--color-paper-2); border: 0; border-top: var(--rule-hair) solid var(--color-rule); border-radius: 0; }
 .workspace-modal { background: var(--color-surface); border-top: var(--rule-bar) solid var(--color-ink); border-radius: 0; box-shadow: none; }
@@ -353,7 +341,7 @@
 }
 @media(max-width:480px) { .workspace-panel { padding: 20px 16px; } }
 
-/* * Summary reading uses the available viewport; only the body scrolls so close remains reachable. */
+/* * Summary reading uses the available viewport; only the body scrolls so close remains reachable. The text itself keeps a readable measure. */
 .workspace-modal.workspace-modal--reading {
   width: calc(100vw - 48px);
   max-width: none;
@@ -366,7 +354,7 @@
 }
 .workspace-modal--reading[open] { display: flex; flex-direction: column; }
 .workspace-modal--reading > header { flex-shrink: 0; }
-.workspace-modal-reading-body > article { max-width: none; margin: 0; padding: clamp(8px, 1.5vw, 24px); }
+.workspace-modal-reading-body > article { max-width: 56rem; margin: 0 auto; padding: clamp(8px, 1.5vw, 24px); }
 .workspace-modal-reading-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .workspace-modal.workspace-modal--reading {
@@ -377,4 +365,96 @@
     max-height: calc(100dvh - 16px);
     padding: 16px;
   }
+}
+
+/* * 홈·기록 화면도 같은 Almanac 페이지·목록·메뉴 기준을 공유한다. */
+.legacy-home-container { max-width: var(--container); padding: 32px 24px; }
+.legacy-home-heading { padding: 24px; border: 0; border-top: 2px solid var(--color-ink); border-radius: 0; background: var(--color-surface); }
+.legacy-home-heading h1 { padding-block: 8px; color: var(--color-ink); }
+.legacy-home-heading p { color: var(--color-muted); }
+.legacy-home-spacer { display: none; }
+.legacy-current-grade { grid-column: span 8; }
+.legacy-recent { grid-column: span 4; }
+.legacy-current-grade .legacy-panel-title { flex-wrap: wrap; gap: 16px; }
+.legacy-current-grade .workspace-actions { flex-wrap: wrap; white-space: normal; }
+.legacy-home-subjects { gap: 0 24px; }
+.legacy-home-subjects a { min-height: 56px; padding: 16px 0; border: 0; border-bottom: 1px solid var(--color-rule); border-radius: 0; overflow-wrap: anywhere; }
+.legacy-home-subjects a:hover { background: var(--color-selection); color: var(--color-selection-ink); }
+.legacy-recent li { border-bottom-color: var(--color-rule); overflow-wrap: anywhere; }
+.legacy-record-drawer { box-shadow: none; border: 1px solid var(--color-field-rule); border-top: 2px solid var(--color-ink); background: var(--color-surface); }
+.legacy-sidebar-controls select { min-width: 0; }
+@media(max-width:600px) { .legacy-home-container { padding: 16px 12px; } .legacy-home-heading { padding: 20px 16px; } .legacy-home-subjects { grid-template-columns: minmax(0,1fr); } }
+
+.workspace-account button { border: 0; }
+.legacy-sidebar-controls { flex-wrap: wrap; }
+.legacy-sidebar-controls select { flex: 1 1 120px; width: auto; }
+.legacy-sidebar-controls .legacy-file-add { flex: 0 0 auto; width: auto; min-height: var(--control-height); padding: 8px 12px; }
+.legacy-drawer-backdrop { border: 0; border-radius: 0; min-height: 0; }
+.legacy-drawer-backdrop:hover:not(:disabled) { background: transparent; }
+
+/* * 모달 본문만 스크롤하고 비활성 배경의 중복 스크롤은 잠근다. */
+html:has(dialog[open]) { overflow-y: clip; }
+
+/* * 선을 줄인다: 선택은 밑줄 없이 면과 굵기로 표시하고, 행 안의 작업과 탭은 테두리를 쓰지 않는다. */
+.workspace-header nav a[aria-current=page] { border: 0; }
+.workspace-tabs button { border: 0; color: var(--color-muted); }
+.workspace-tabs button[aria-pressed=true] { border: 0; }
+.legacy-content-toolbar select { border: 0; background: transparent; }
+.legacy-row-actions>a { border: 0; color: var(--color-accent-deep); font-weight: 600; }
+.legacy-row-actions>button, .workspace-menu>summary { border: 0; }
+.legacy-create-actions button { border-color: var(--color-field-rule); }
+.legacy-card-meta { margin: 4px 0 0; color: var(--color-muted); font-size: var(--text-sm); }
+.legacy-content-card .workspace-actions { margin-top: 12px; }
+.legacy-current-grade .legacy-panel-title { align-items: center; }
+.legacy-current-grade .legacy-panel-title h2 { margin: 0; }
+.legacy-current-grade .workspace-actions>button, .legacy-current-grade .workspace-actions>a { border: 0; }
+.legacy-recent .mypage-quiz-overview { margin-top: 0; padding-top: 0; border: 0; }
+.legacy-recent .mypage-quiz-overview + .mypage-quiz-overview { margin-top: 24px; }
+.legacy-recent h3 { margin: 0 0 4px; color: var(--color-muted); font-size: var(--text-sm); }
+.legacy-recent ul { margin: 0; }
+.legacy-recent li { margin: 0; font-size: var(--text-sm); }
+.legacy-recent small { display: block; color: var(--color-muted); font-size: 12px; font-weight: 400; }
+.legacy-recent-refresh.legacy-recent-refresh { margin-top: 12px; padding-inline: 0; border: 0; }
+
+/* * 기록 화면: 상단 도구 줄 아래에 페이지 목록·PDF·메모를 두고 각 칸만 스크롤한다. */
+.record-shell { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 24px; }
+.record-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 12px 20px; background: var(--color-surface); border-top: var(--rule-bar) solid var(--color-ink); }
+.record-toolbar-title { flex: 1 1 240px; min-width: 0; }
+.record-toolbar-title small { display: block; font-size: 12px; color: var(--color-muted); }
+.record-toolbar-title strong { display: block; font-weight: 600; color: var(--color-ink); overflow-wrap: anywhere; }
+.record-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.record-toolbar>button, .record-toolbar-actions>button, .record-pager button { min-height: var(--control-height); padding: 8px 12px; border: var(--rule-hair) solid var(--color-field-rule); border-radius: 2px; background: transparent; color: var(--color-ink); font-size: var(--text-sm); }
+.record-toolbar-actions>button { min-width: var(--control-height); border: 0; }
+.record-toolbar>button:hover:not(:disabled), .record-toolbar-actions>button:hover:not(:disabled), .record-pager button:hover:not(:disabled) { background: var(--color-paper-2); }
+.record-zoom { min-width: 48px; text-align: center; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.workspace-record { width: 100%; max-width: none; height: auto; margin: 0; padding: 0; grid-template-columns: 88px minmax(0,3fr) minmax(0,2fr); gap: 16px; }
+.record-page-rail { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 8px 0; background: var(--color-surface); scrollbar-width: thin; }
+.record-page-rail button { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; width: 100%; min-height: var(--control-height); padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: var(--color-ink-2); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.record-page-rail button:hover:not(:disabled) { background: var(--color-paper-2); }
+.record-page-rail button[aria-current=page], .record-page-rail button[aria-current=page]:hover:not(:disabled) { background: var(--color-selection); color: var(--color-ink); font-weight: 700; }
+.record-page-memo { font-size: 12px; font-weight: 600; color: var(--color-accent-deep); }
+.workspace-record>.workspace-panel { padding: 20px; }
+.record-pdf-body { min-width: 0; }
+.record-pdf-body .react-pdf__Page { width: fit-content; margin: auto; }
+.panel-notes { display: flex; flex-direction: column; gap: 12px; }
+.record-note { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; }
+.record-note-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.record-note-head h2 { margin: 0; padding: 0; border: 0; font-size: 20px; }
+.record-note-head button { padding-inline: 16px; background: var(--color-primary); color: var(--color-primary-ink); border-color: var(--color-primary); }
+.record-note-head button:hover:not(:disabled) { background: var(--color-primary-hover); }
+.record-note textarea { flex: 1; min-height: 320px; padding: 12px; background: var(--color-surface); resize: none; }
+.record-note p { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.record-note p:empty { display: none; }
+.record-pager { display: none; }
+@media (min-width:1024px) {
+ .record-shell { box-sizing: border-box; height: calc(100dvh - 65px); }
+ .workspace-record { flex: 1; min-height: 0; }
+}
+@media (max-width:1023px) {
+ .record-shell { gap: 12px; padding: 12px; }
+ .workspace-record { min-height: 0; }
+ .record-page-rail { display: none; }
+ .record-pager { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 8px; background: var(--color-paper); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+ .record-pager button { padding-inline: 20px; background: var(--color-surface); }
+ .record-toolbar { padding: 12px; }
 }

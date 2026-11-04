@@ -45,7 +45,7 @@ export default function MaterialEditor({ material, onSaved }) {
     <button type="button" onClick={open}>수정</button>
     {state.status === 'success' && <span role="status">자료를 수정했습니다.</span>}
   </>
-  return <Modal title="파일 수정" busy={state.status === 'pending'} onClose={() => setEditing(false)}><form onSubmit={save} aria-label={`${material.title} 수정`}>
+  return <Modal title="자료 수정" busy={state.status === 'pending'} onClose={() => setEditing(false)}><form onSubmit={save} aria-label={`${material.title} 수정`}>
     <label>제목 <input required maxLength={255} value={title} disabled={state.status === 'pending'}
       onChange={(event) => setTitle(event.target.value)} /></label>
     <label>주차 <input type="number" min="1" max="2147483647" step="1" required value={week}

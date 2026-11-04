@@ -36,7 +36,7 @@ export default function RecentQuiz() {
   }, [])
 
   return <section aria-label="최근 퀴즈" className="mypage-quiz-overview">
-    <h2>최근 퀴즈</h2>
+    <h3>퀴즈</h3>
     {state.status === 'loading' && <p>최근 퀴즈를 불러오고 있습니다.</p>}
     {state.status === 'unauthorized' && <p role="alert">로그인이 필요합니다. <Link to="/login">로그인으로 이동</Link></p>}
     {state.status === 'error' && <><p role="alert" className="auth-error">{state.message}</p>
@@ -47,11 +47,10 @@ export default function RecentQuiz() {
           <Link to={item.status === 'IN_PROGRESS'
             ? `/quiz/take?${new URLSearchParams({ quizSetId: item.quizSetId })}`
             : `/quiz/result?${new URLSearchParams({ attemptId: item.attemptId })}`}>
-            {item.title} · {item.status === 'IN_PROGRESS' ? '이어 풀기' : '결과 보기'}
+            {item.title}<small>{item.status === 'IN_PROGRESS' ? '이어 풀기' : '결과 보기'}</small>
           </Link>
         </li>)}
       </ul>}
-      <button type="button" onClick={load}>최근 퀴즈 새로고침</button>
     </>}
   </section>
 }

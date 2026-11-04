@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { getAttemptResult } from './api/getAttemptResult.js'
 import { generateQuizSet } from './api/quizSets.js'
-import { answerText } from './resultText.js'
+import { answerText, choiceMarks, resultCounts, verdictOf } from './resultText.js'
 import '../auth/auth.css'
+
+const VERDICT_LABELS = { correct: '○ 정답', wrong: '✕ 오답', pending: '채점 미확정' }
 
 export default function QuizResultPage() {
   const [params] = useSearchParams()
@@ -14,6 +16,7 @@ export default function QuizResultPage() {
 function Result({ attemptId }) {
   const [state, setState] = useState({ status: 'loading' })
   const [revision, setRevision] = useState(0)
+  const [onlyWrong, setOnlyWrong] = useState(false)
   useEffect(() => {
     if (!attemptId.trim()) return
     const controller = new AbortController()
@@ -27,47 +30,76 @@ function Result({ attemptId }) {
   }, [attemptId, revision])
   const attempt = state.attempt
   const answers = new Map(attempt?.answers.map((answer) => [answer.quizItemId, answer]) ?? [])
-  return <main className="auth-page"><section className="auth-card" aria-live="polite">
+  const items = attempt?.quizSet.items ?? []
+  const counts = resultCounts(items, answers)
+  // * 다시 조회해 오답이 없어져도 빈 목록으로 남지 않게 전체 보기로 돌아간다.
+  const filtering = onlyWrong && counts.wrong > 0
+  return <main className="auth-page"><section className="auth-card auth-card-study" aria-live="polite">
     <p className="auth-eyebrow">ON RE:LEARN</p><h1>퀴즈 결과</h1>
     {!attemptId.trim() ? <p role="alert">조회할 풀이를 선택해 주세요.</p> : <>
       {state.status === 'loading' && <p role="status">결과를 불러오는 중입니다.</p>}
       {state.status === 'error' && <p role="alert">{state.message}
         {state.code === 401 && <> <Link to="/login">로그인</Link></>}</p>}
-      <button type="button" disabled={state.status === 'loading'} onClick={() => {
-        setState({ status: 'loading' }); setRevision((value) => value + 1)
-      }}>결과 다시 조회</button>
       {attempt && <>
         <h2>{attempt.quizSet.title || '제목 없는 퀴즈'}</h2>
-        <p>{attempt.status === 'GRADED' ? '채점 완료' : '제출 완료'}</p>
-        <p>{attempt.score === null ? '점수 미확정' : `${attempt.score}점`}
-          {attempt.maxScore !== null && ` / ${attempt.maxScore}점`}</p>
-        {attempt.submittedAt && <p>제출 시각: <time dateTime={attempt.submittedAt}>
-          {new Date(attempt.submittedAt).toLocaleString('ko-KR')}</time></p>}
-        <WrongReview key={attempt.id} attempt={attempt} />
-        {attempt.quizSet.items.length === 0 && <p>문항이 없습니다.</p>}
-        <ol>{attempt.quizSet.items.map((item) => {
+        <div className="result-score">
+          <p className="result-score-value">{attempt.score === null ? '점수 미확정' : <><strong>{attempt.score}</strong>점</>}
+            {attempt.maxScore !== null && ` / ${attempt.maxScore}점`}</p>
+          <dl className="result-counts">
+            <div><dt>정답</dt><dd>{counts.correct}</dd></div>
+            <div><dt>오답</dt><dd>{counts.wrong}</dd></div>
+            {counts.pending > 0 && <div><dt>미확정</dt><dd>{counts.pending}</dd></div>}
+          </dl>
+        </div>
+        <p className="result-meta">{attempt.status === 'GRADED' ? '채점 완료' : '제출 완료'}
+          {attempt.submittedAt && <>, <time dateTime={attempt.submittedAt}>{new Date(attempt.submittedAt).toLocaleString('ko-KR')}</time> 제출</>}</p>
+        <WrongReview key={attempt.id} attempt={attempt} pending={counts.pending} />
+        {items.length === 0 ? <p>문항이 없습니다.</p> : <div className="result-filter" role="group" aria-label="문항 보기">
+          <button type="button" className="study-action-secondary" aria-pressed={!filtering} onClick={() => setOnlyWrong(false)}>전체 {items.length}</button>
+          <button type="button" className="study-action-secondary" aria-pressed={filtering} disabled={counts.wrong === 0} onClick={() => setOnlyWrong(true)}>오답만 {counts.wrong}</button>
+        </div>}
+        <ol className="result-items">{items.map((item, index) => {
           const answer = answers.get(item.id)
-          return <li key={item.id}>
-            <h3 style={{ whiteSpace: 'pre-wrap' }}>{item.question}</h3>
-            {item.topic && <p>주제: {item.topic}</p>}
-            {item.choices && <ol>{item.choices.map((choice, index) => <li key={index}>{choice}</li>)}</ol>}
-            <p>{answer?.isCorrect == null ? '채점 미확정' : answer.isCorrect ? '정답' : '오답'}
-              {' · '}{answer?.earned == null ? '득점 미확정' : `${answer.earned}점`} / {item.points}점</p>
+          const verdict = verdictOf(answer)
+          if (filtering && verdict !== 'wrong') return null
+          const marks = item.type === 'mcq' ? choiceMarks(item.choices, answer?.response, item.answerKey) : null
+          // * 번호는 걸러 볼 때도 원래 문항 번호를 유지한다.
+          return <li key={item.id} value={index + 1} className="result-item" data-verdict={verdict}>
+            <div className="result-item-head">
+              <strong className="result-verdict">{VERDICT_LABELS[verdict]}</strong>
+              <span>{answer?.earned == null ? '득점 미확정' : `${answer.earned}점`} / {item.points}점</span>
+              {item.topic && <span>주제: {item.topic}</span>}
+            </div>
             {/* ! Render saved/AI content as text, never generated HTML. */}
-            <p style={{ whiteSpace: 'pre-wrap' }}>내 답안: {answerText(item, answer?.response)}</p>
-            <p style={{ whiteSpace: 'pre-wrap' }}>정답: {answerText(item, item.answerKey, true)}</p>
-            {item.explanation && <p style={{ whiteSpace: 'pre-wrap' }}>해설: {item.explanation}</p>}
-            {answer?.feedback && <p style={{ whiteSpace: 'pre-wrap' }}>피드백: {answer.feedback}</p>}
+            <h3 className="result-text">{item.question}</h3>
+            {item.choices && <ul className="result-choices">{item.choices.map((choice, choiceIndex) => {
+              const mine = marks?.mine === choiceIndex
+              const correct = marks?.correct === choiceIndex
+              return <li key={choiceIndex} className="result-choice" data-correct={correct} data-mine={mine}>
+                <span className="result-text">{choiceIndex + 1}. {choice}</span>
+                <span className="result-tags">{mine && <span className="result-tag-mine">내 답</span>}{correct && <span className="result-tag-correct">정답</span>}</span>
+              </li>
+            })}</ul>}
+            {/* * 객관식은 보기에 표시되므로 표시할 수 없는 값(미응답 등)이 있을 때만 글로 적는다. */}
+            {(!marks || marks.mine === null || marks.correct === null) && <dl className="result-answers">
+              <div><dt>내 답안</dt><dd className="result-text">{answerText(item, answer?.response)}</dd></div>
+              <div><dt>정답</dt><dd className="result-text">{answerText(item, item.answerKey, true)}</dd></div>
+            </dl>}
+            {item.explanation && <p className="result-text"><strong>해설</strong> {item.explanation}</p>}
+            {answer?.feedback && <p className="result-text"><strong>피드백</strong> {answer.feedback}</p>}
           </li>
         })}</ol>
       </>}
+      <button type="button" className="study-action-secondary" disabled={state.status === 'loading'} onClick={() => {
+        setState({ status: 'loading' }); setRevision((value) => value + 1)
+      }}>결과 다시 조회</button>
     </>}
     <Link to="/home">학습 홈으로</Link>
   </section></main>
 }
 
 
-function WrongReview({ attempt }) {
+function WrongReview({ attempt, pending }) {
   const navigate = useNavigate()
   const request = useRef(null)
   const [busy, setBusy] = useState(false)
@@ -99,12 +131,13 @@ function WrongReview({ attempt }) {
     }
   }
 
+  // * 채점 전 문항이 있으면 오답이 없다고 단정하지 않는다.
+  if (wrongCount === 0) return <p>{pending > 0 ? '채점이 끝나지 않은 문항이 있어 오답을 아직 알 수 없습니다.' : '복습할 오답이 없습니다.'}</p>
   return <div>
-    <button type="button" disabled={busy || wrongCount === 0} aria-busy={busy} onClick={createReview}>
+    <button type="button" disabled={busy} aria-busy={busy} onClick={createReview}>
       {busy ? '오답 복습 생성 중...' : `오답 변형 퀴즈 (${wrongCount})`}
     </button>
     <p>틀린 문항을 바탕으로 객관식 5개, OX 3개, 단답형 2개를 생성합니다.</p>
-    {wrongCount === 0 && <p>복습할 오답이 없습니다.</p>}
     {busy && <p role="status">완료되면 새 퀴즈 풀이로 이동합니다. 화면을 떠나도 생성된 퀴즈는 목록에 남을 수 있습니다.</p>}
     {error && <p role="alert">{error}</p>}
   </div>

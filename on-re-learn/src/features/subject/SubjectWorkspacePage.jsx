@@ -47,7 +47,7 @@ export default function SubjectWorkspacePage() {
       {state.status === 'error' && <p role="alert" className="auth-error">{state.message}</p>}
       {state.status === 'ready' && !selectedSubject && <div className="workspace-columns"><aside className="workspace-panel panel-subjects">{sidebar}</aside><PanelDivider side="left" />
         <section className="workspace-panel"><h2>자료</h2><p className="workspace-empty">과목을 선택해 주세요.</p></section>
-        <PanelDivider side="right" /><section className="workspace-panel"><h2>컨텐츠</h2><p className="workspace-empty">자료의 요약과 퀴즈가 여기에 표시됩니다.</p></section></div>}
+        <PanelDivider side="right" /><section className="workspace-panel"><h2>콘텐츠</h2><p className="workspace-empty">자료의 요약과 퀴즈가 여기에 표시됩니다.</p></section></div>}
       {state.status === 'ready' && selectedSubject && <MaterialList key={selectedSubject.id}
         subjectId={selectedSubject.id} subjectName={selectedSubject.name} sidebar={sidebar} />}
     </div>
