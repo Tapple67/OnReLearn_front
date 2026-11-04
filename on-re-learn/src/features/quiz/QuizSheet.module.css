@@ -332,6 +332,216 @@
   margin: 0 0 12px;
 }
 
+/* * 채점된 시험지: 풀이와 같은 틀에 채점 표식과 정답, 해설을 더한다. */
+.gradedSheet {
+  composes: sheet;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.score {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.score strong {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.counts {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 8px 0 0;
+}
+
+.counts div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.counts dt {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.counts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.review {
+  margin: 16px 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.review p {
+  margin: 8px 0 0;
+}
+
+.filter {
+  display: flex;
+  margin-top: 24px;
+}
+
+.filter button {
+  border: 1px solid var(--color-rule);
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.filter button + button {
+  margin-inline-start: -1px;
+}
+
+.filter button[aria-pressed=true] {
+  background: var(--color-selection);
+  color: var(--color-selection-ink);
+  font-weight: 600;
+}
+
+.gradedItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graded {
+  margin-top: 32px;
+}
+
+/* * 제목 요소이지만 발문은 본문처럼 줄을 채운다. */
+.graded .stem {
+  margin: 0;
+  text-wrap: wrap;
+}
+
+.number {
+  position: relative;
+  align-self: start;
+  justify-self: start;
+}
+
+/* * 채점하듯 번호 위에 겹쳐 쓴다. 번호가 읽히도록 칠하지 않고 선만 쓴다. */
+.gradeMark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--color-accent);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.graded[data-verdict=wrong] .gradeMark {
+  color: var(--color-error);
+}
+
+.verdictLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.text {
+  white-space: pre-wrap;
+}
+
+.gradedChoices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gradedChoice {
+  display: grid;
+  grid-template-columns: 2.125rem minmax(0, 1fr) auto;
+  align-items: start;
+  padding: 6px 0;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.gradedChoice[data-mine=true] .mark {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.gradedChoice[data-mine=true][data-correct=false] .mark {
+  background: var(--color-error);
+}
+
+.gradedChoice[data-correct=true] .choiceText {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.tags {
+  display: flex;
+  gap: 8px;
+  padding-inline-start: 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gradedChoice[data-correct=false] .tagMine {
+  color: var(--color-error);
+}
+
+.answers {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.answers > div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 8px;
+}
+
+.answers dt {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+}
+
+.answers dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.graded[data-verdict=wrong] .myAnswer {
+  color: var(--color-error);
+}
+
+.explanation {
+  margin: 12px 0 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.explanation strong {
+  color: var(--color-ink);
+}
+
 @media (max-width: 40rem) {
   .page {
     padding: 0;
