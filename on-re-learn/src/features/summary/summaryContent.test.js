@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeHeading, getSummaryLines, getSummaryOutline, pageOfReference, parseStudyNote, recordHref } from './summaryContent.js'
+import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTopics, pageOfReference, parseStudyNote, recordHref } from './summaryContent.js'
+
+test('콘텐츠 카드의 주제 목록에 학습 목표는 넣지 않는다', () => {
+  assert.deepEqual(getSummaryTopics('## 학습 목표\n\n- 목표\n\n## 1. 해시 함수 · 1–5쪽\n\n## 2. 전자 서명 · 6쪽'), ['1. 해시 함수 · 1–5쪽', '2. 전자 서명 · 6쪽'])
+})
 
 test('현재 위치는 화면 윗부분을 지난 마지막 제목이고, 맨 끝에서는 마지막 제목이다', () => {
   const headings = [{ id: 'a', top: -300 }, { id: 'b', top: 100 }, { id: 'c', top: 700 }]

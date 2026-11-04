@@ -38,7 +38,8 @@ export function getSummaryTopics(content) {
     .filter(Boolean);
   const topLevelTopics = lines
     .filter((line) => line.startsWith("## "))
-    .map((line) => line.replace(/^##\s+/, ""));
+    .map((line) => line.replace(/^##\s+/, ""))
+    .filter((title) => title !== "학습 목표");
 
   const fallbackTopics = lines
     .filter((line) => line.startsWith("### "))
