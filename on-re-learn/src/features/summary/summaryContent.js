@@ -86,14 +86,22 @@ export function getSummaryLines(content) {
     });
 }
 
+export function headingParts(heading) {
+  const range = heading.match(/^(.*?)\s*·\s*([0-9]+(?:–[0-9]+)?쪽)$/)
+  return range ? { title: range[1], pages: range[2] } : { title: heading, pages: '' }
+}
+
+export function isSubPoint(marker) {
+  return !/^\d/.test(marker)
+}
+
 // * 목차의 index는 getSummaryLines의 줄 번호이고, 본문 제목의 id와 같은 값을 쓴다.
 export function getSummaryOutline(content) {
   const outline = []
   getSummaryLines(content).forEach(({ line }, index) => {
     const heading = line.match(/^(##|###)\s+(.+)$/)
     if (!heading) return
-    const range = heading[2].match(/^(.*?)\s*·\s*([0-9]+(?:–[0-9]+)?쪽)$/)
-    outline.push({ index, level: heading[1].length - 1, title: range ? range[1] : heading[2], pages: range ? range[2] : '' })
+    outline.push({ index, level: heading[1].length - 1, ...headingParts(heading[2]) })
   })
   return outline
 }

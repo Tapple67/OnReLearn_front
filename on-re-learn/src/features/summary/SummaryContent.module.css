@@ -41,7 +41,8 @@
   color: var(--color-ink);
 }
 
-.content > :not([hidden]) ~ :not([hidden]) {
+/* ! 명시도를 낮게 유지한다. 높으면 아래 제목과 세부 문장의 위 여백을 덮는다. */
+.content > * + * {
   margin-top: 0.875rem;
 }
 
@@ -63,9 +64,17 @@
   margin-bottom: 0;
   border-top: 1px solid var(--color-rule);
   color: var(--color-ink);
-  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+  font-size: clamp(1.25rem, 2vw, 1.375rem);
   font-weight: 700;
   line-height: 1.375;
+}
+
+.headingPages {
+  margin-inline-start: 0.625rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .subsectionHeading {
@@ -73,7 +82,7 @@
   margin-bottom: 0;
   padding-top: 0.75rem;
   color: var(--color-ink);
-  font-size: clamp(1.125rem, 2vw, 1.3rem);
+  font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.75rem;
   scroll-margin-top: 1rem;
@@ -111,6 +120,11 @@
   color: var(--color-ink-2);
   font-size: 1rem;
   line-height: 1.75rem;
+}
+
+/* * 세부 문장은 핵심 문장에 붙여 한 묶음으로 읽히게 한다. */
+.subPoint {
+  margin-top: 0.25rem;
 }
 
 .orderedMarker {

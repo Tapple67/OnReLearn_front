@@ -1,6 +1,20 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTopics, pageOfReference, parseStudyNote, recordHref } from './summaryContent.js'
+import { activeHeading, getSummaryLines, getSummaryOutline, getSummaryTopics, headingParts, isSubPoint, pageOfReference, parseStudyNote, recordHref } from './summaryContent.js'
+
+test('절 제목에서 쪽 범위를 분리한다', () => {
+  assert.deepEqual(headingParts('1. 해시 함수 · 1–5쪽'), { title: '1. 해시 함수', pages: '1–5쪽' })
+  assert.deepEqual(headingParts('2. 전자 서명 · 6쪽'), { title: '2. 전자 서명', pages: '6쪽' })
+  assert.deepEqual(headingParts('학습 목표'), { title: '학습 목표', pages: '' })
+  assert.deepEqual(headingParts('해시 · 서명 비교'), { title: '해시 · 서명 비교', pages: '' })
+})
+
+test('알파벳 표식만 세부 문장으로 묶는다', () => {
+  assert.equal(isSubPoint('a.'), true)
+  assert.equal(isSubPoint('B)'), true)
+  assert.equal(isSubPoint('1.'), false)
+  assert.equal(isSubPoint('12)'), false)
+})
 
 test('콘텐츠 카드의 주제 목록에 학습 목표는 넣지 않는다', () => {
   assert.deepEqual(getSummaryTopics('## 학습 목표\n\n- 목표\n\n## 1. 해시 함수 · 1–5쪽\n\n## 2. 전자 서명 · 6쪽'), ['1. 해시 함수 · 1–5쪽', '2. 전자 서명 · 6쪽'])

@@ -41,9 +41,6 @@
 .bullet {
   display: flex;
   gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  margin-left: 1rem;
-  background-color: var(--color-surface);
   color: var(--color-ink-2);
   font-size: 1rem;
   line-height: 1.75rem;

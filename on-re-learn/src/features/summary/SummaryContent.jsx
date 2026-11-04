@@ -1,5 +1,5 @@
 
-import { getSummaryLines, parseStudyNote } from "./summaryContent.js";
+import { getSummaryLines, headingParts, isSubPoint, parseStudyNote } from "./summaryContent.js";
 import { SummaryBulletItem } from "./SummaryBulletItem.jsx";
 import { SummaryHighlightedText } from "./SummaryHighlightedText.jsx";
 import styles from "./SummaryContent.module.css";
@@ -34,10 +34,11 @@ export default function SummaryContent({ content, pageLink }) {
           }
 
           if (line.startsWith("## ")) {
-            const title = line.replace(/^##\s+/, "");
+            const { title, pages } = headingParts(line.replace(/^##\s+/, ""));
             return (
               <h3 key={lineIndex} id={headingId} className={styles.sectionHeading}>
                 <SummaryHighlightedText text={title} />
+                {pages && <span className={styles.headingPages}>{pages}</span>}
               </h3>
             );
           }
@@ -63,7 +64,7 @@ export default function SummaryContent({ content, pageLink }) {
           const orderedMatch = line.match(/^((?:\d+|[a-z]|[ivx]+)[.)])\s+(.+)$/i);
           if (orderedMatch) {
             return (
-              <div key={lineIndex} className={styles.orderedItem} style={indentation}>
+              <div key={lineIndex} className={`${styles.orderedItem} ${isSubPoint(orderedMatch[1]) ? styles.subPoint : ""}`} style={indentation}>
                 <span className={styles.orderedMarker}>{orderedMatch[1]}</span>
                 <span>
                   <SummaryHighlightedText text={orderedMatch[2]} pageLink={pageLink} />
