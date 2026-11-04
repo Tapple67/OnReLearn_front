@@ -1,0 +1,55 @@
+.keywordDescription {
+  padding: 0.75rem 1rem;
+  margin-left: 1rem;
+  border-left: 2px solid #f1f5f9;
+  background-color: #fff;
+  line-height: 1.75rem;
+}
+
+.keyword {
+  color: #020617;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.description {
+  margin-top: 0.375rem;
+  color: #334155;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.keywordOnly {
+  padding: 0.75rem 1rem 0.25rem;
+  margin-left: 1rem;
+  border-left: 2px solid #f1f5f9;
+  background-color: #fff;
+}
+
+.keywordOnlyText {
+  color: #020617;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.bullet {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  margin-left: 1rem;
+  background-color: #fff;
+  color: #334155;
+  font-size: 1rem;
+  line-height: 1.75rem;
+}
+
+.bulletMarker {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  margin-top: 0.75rem;
+  border-radius: 9999px;
+  background-color: #94a3b8;
+}

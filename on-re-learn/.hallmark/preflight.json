@@ -1,0 +1,23 @@
+{
+  "mode": "redesign",
+  "depth": "restyle",
+  "scope": "app",
+  "theme": "Almanac by request",
+  "evidence": [
+    "design.md:3 preserved three-panel workbench",
+    "src/shared/hallmark/tokens.css:7 palette roles",
+    "src/shared/workspace.css Almanac material section"
+  ],
+  "preserves": [
+    "all existing JSX and APIs",
+    "3-panel layout and resizing",
+    "mobile switching",
+    "file menu functionality"
+  ],
+  "changes": [
+    "flat ruled slate sheets",
+    "muted wine primary and low-chroma slate selection",
+    "remove active paper textures and shadows"
+  ],
+  "materials": "existing product only; no new content or imagery"
+}

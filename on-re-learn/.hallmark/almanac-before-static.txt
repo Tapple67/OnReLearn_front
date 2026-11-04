@@ -1,0 +1,6 @@
+  WARN F3 x2 src\features\auth\auth.css:11 no text-wrap: balance on any display head (1 head rule(s), e.g.…; src\shared\workspace.css:11 no text-wrap: balance on any display head (6 head rule(s), e.g.… | fix: Add text-wrap: balance to h1/h2-level heads
+  WARN F4 src\shared\workspace.css:234 8 filled primary-button recipes: .workspace-tabs button[aria-pr… | fix: One filled primary per page; demote the rest to outline/quiet variants
+  WARN F24 src\features\auth\auth.css:23 a hairline border under a wide soft shadow on .subject-list dia… | fix: Commit to one: a defined edge, or elevation by shadow
+sloplint: 0 FAIL, 4 WARN across 8 file(s), grouped by gate; every line is in .hallmark\before.txt.
+render tier not run: no HTML page to render; pass --url for a running dev server
+before: recorded 1 links, 0 fields, 2 handlers, 0 test hooks, 0 script hooks in .hallmark\before.json; --kept checks a redesign against it

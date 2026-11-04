@@ -1,0 +1,8 @@
+src\features\auth\auth.css
+  WARN F3 :11 no text-wrap: balance on any display head (1 head rule(s), e.g. .auth-card h1) | fix: Add text-wrap: balance to h1/h2-level heads
+  WARN F24 :23 a hairline border under a wide soft shadow on .subject-list dialog | fix: Commit to one: a defined edge, or elevation by shadow
+src\shared\workspace.css
+  WARN F3 :11 no text-wrap: balance on any display head (6 head rule(s), e.g. .workspace-heading h1)
+  WARN F4 :234 8 filled primary-button recipes: .workspace-tabs button[aria-pressed=true] + .worksp… | fix: One filled primary per page; demote the rest to outline/quiet variants
+sloplint: 0 FAIL, 4 WARN across 8 file(s).
+render tier not run: no HTML page to render; pass --url for a running dev server

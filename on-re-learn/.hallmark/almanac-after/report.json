@@ -1,0 +1,110 @@
+[
+  {
+    "width": 1440,
+    "overflow": false,
+    "panels": [
+      {
+        "width": 448.796875,
+        "visible": true
+      },
+      {
+        "width": 462.390625,
+        "visible": true
+      },
+      {
+        "width": 448.8125,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "width": 1920,
+    "overflow": false,
+    "panels": [
+      {
+        "width": 448.796875,
+        "visible": true
+      },
+      {
+        "width": 462.390625,
+        "visible": true
+      },
+      {
+        "width": 448.8125,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "width": 1024,
+    "overflow": false,
+    "panels": [
+      {
+        "width": 319.4375,
+        "visible": true
+      },
+      {
+        "width": 329.109375,
+        "visible": true
+      },
+      {
+        "width": 319.453125,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "overflow": false,
+    "panels": [
+      {
+        "width": 0,
+        "visible": false
+      },
+      {
+        "width": 744,
+        "visible": true
+      },
+      {
+        "width": 0,
+        "visible": false
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "overflow": false,
+    "panels": [
+      {
+        "width": 366,
+        "visible": true
+      },
+      {
+        "width": 0,
+        "visible": false
+      },
+      {
+        "width": 0,
+        "visible": false
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "overflow": false,
+    "panels": [
+      {
+        "width": 0,
+        "visible": false
+      },
+      {
+        "width": 296,
+        "visible": true
+      },
+      {
+        "width": 0,
+        "visible": false
+      }
+    ]
+  }
+]

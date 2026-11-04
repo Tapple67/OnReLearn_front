@@ -1,0 +1,11 @@
+src\features\material\MaterialList.jsx
+  WARN 70 :1 a script prints success ("; if (chosen) { setFile(chose…") with no request behind it | fix: No success state until the form posts somewhere; an empty data-endpoint and a handoff note
+src\features\auth\auth.css
+  WARN F3 :11 no text-wrap: balance on any display head (1 head rule(s), e.g. .auth-card h1) | fix: Add text-wrap: balance to h1/h2-level heads
+  WARN F24 :23 a hairline border under a wide soft shadow on .subject-list dialog | fix: Commit to one: a defined edge, or elevation by shadow
+src\shared\workspace.css
+  WARN F3 :11 no text-wrap: balance on any display head (6 head rule(s), e.g. .workspace-heading h1)
+  WARN F4 :234 8 filled primary-button recipes: .workspace-tabs button[aria-pressed=true] + .worksp… | fix: One filled primary per page; demote the rest to outline/quiet variants
+sloplint: 0 FAIL, 5 WARN across 10 file(s) and 1 URL(s).
+render tier not run: no puppeteer-core found locally, globally or via HALLMARK_PUPPETEER
+kept: links 5/5, handlers 38/38; before 109 FAIL, 37 REFLEX, now 0 FAIL, 0 REFLEX

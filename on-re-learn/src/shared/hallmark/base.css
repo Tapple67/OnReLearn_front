@@ -1,0 +1,19 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (by request; muted selection; Korean system fonts) · redesign: restyle
+ * nav: kept workspace shell · signature: subject/material/content three-panel workbench · states: existing loading, empty, error, selected, disabled
+ * posture: restrained · almanac: ruled sheets on slate · v2.0.0 */
+/* Hallmark · pre-emit critique: weakest: decorative material competing with study content; flat sheets and two rule weights carry the theme */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+h1, h2, h3 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+button, input, select, textarea { font: inherit; }
+button, summary, a { -webkit-tap-highlight-color: transparent; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { cursor: not-allowed; }
+button[aria-busy=true] { cursor: progress; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+html { scrollbar-color: var(--color-field-rule) var(--color-paper); }
+::selection { background: var(--color-accent-soft); color: var(--color-ink); }

@@ -1,0 +1,121 @@
+[
+  {
+    "mode": "redesign",
+    "depth": "restyle",
+    "scope": "app",
+    "theme": "Almanac (by request; muted wine accent and slate selection; Korean system fonts)",
+    "signature": "three ruled learning sheets on slate",
+    "changes": [
+      "slate palette",
+      "two rule weights",
+      "flat square controls",
+      "removed active Coral textures and shadow recipes"
+    ],
+    "preserved": [
+      "three-panel shell",
+      "all JSX/business logic",
+      "panel resizing/mobile switching",
+      "menu status alignment"
+    ],
+    "floor": 0,
+    "reflex": 0,
+    "warnings": 4,
+    "finishReview": "in-thread desktop/mobile screenshots reviewed; no unresolved visual findings",
+    "before": ".hallmark/almanac-before",
+    "after": ".hallmark/almanac-after",
+    "verification": "build/lint; existing six-viewport synthetic UI verification passed",
+    "render": "bundled Playwright/Chrome; Hallmark Puppeteer unavailable",
+    "kept": {
+      "links": "1/1",
+      "handlers": "2/2",
+      "scope": "status component and common menu"
+    }
+  },
+  {
+    "mode": "redesign",
+    "depth": "restyle",
+    "scope": "app",
+    "theme": "Coral cotton paper and felt desk; muted selection",
+    "signature": "three real working paper sheets on a desk",
+    "changes": [
+      "local SVG grain",
+      "directional paper edges and casts",
+      "pressed card controls and recessed switches",
+      "panel gutter/typography/spacing"
+    ],
+    "preserved": [
+      "three-panel arrangement",
+      "existing learning actions and API contracts",
+      "low-chroma selection",
+      "menu typography"
+    ],
+    "floor": 0,
+    "reflex": 0,
+    "warnings": 4,
+    "finishReview": "in-thread; 1440 desktop and 390 mobile inspected; paper material visible; no unresolved findings",
+    "before": ".hallmark/paper-before",
+    "after": ".hallmark/coral-paper",
+    "render": "bundled Playwright/Chrome; Hallmark Puppeteer unavailable",
+    "verification": "build/lint and existing six-viewport synthetic UI checks passed"
+  },
+  {
+    "mode": "redesign",
+    "depth": "restyle",
+    "scope": "app",
+    "theme": "Coral (by request; low-chroma selected states)",
+    "selection": "OKLCH C .018 selected / .022 hover; matching border and ink; persistent line and weight cues",
+    "floor": 0,
+    "reflexOpen": 0,
+    "warnings": 4,
+    "waived": [],
+    "finishReview": "in-thread; desktop/mobile compared; no further defects found",
+    "verification": "build/lint; six viewport Chrome captures; selected backgrounds/hover chroma <= .03, visible keyboard focus; existing UI regressions passed",
+    "render": "bundled Playwright/Chrome, intercepted synthetic API; Hallmark Puppeteer unavailable",
+    "before": ".hallmark/coral-before",
+    "after": ".hallmark/coral-after",
+    "material": "no new content or imagery",
+    "signature": "preserved subject/material/content workbench"
+  },
+  {
+    "mode": "redesign",
+    "depth": "restyle",
+    "scope": "app",
+    "theme": "Ink (by request; paper; Korean system fonts)",
+    "signature": "preserved three-panel learning workspace",
+    "floor": 0,
+    "reflexOpen": 0,
+    "waived": {
+      "22": "Ink neutral ink and greys; four occurrences"
+    },
+    "warnings": 4,
+    "finishReview": "in-thread; before/after desktop and mobile screenshots inspected; aligned status/menu text and mobile clipping resolved",
+    "verification": "build, lint, 6 API tests; 6 viewport sizes; processing state refresh/retry; shared font size and inset assertions",
+    "render": "Playwright/Chrome with built app and intercepted synthetic API; Hallmark Puppeteer unavailable",
+    "before": ".hallmark/ink-before",
+    "after": ".hallmark/ink-after",
+    "kept": {
+      "links": "1/1",
+      "handlers": "1/1",
+      "scope": "MaterialProcessingStatus and ActionsMenu static record; panel and learning handlers unchanged"
+    }
+  },
+  {
+    "mode": "redesign",
+    "depth": "restyle",
+    "scope": "app",
+    "theme": "Dose adapted",
+    "shape": "app screen",
+    "signature": "subject/material/content three-panel workbench",
+    "themeDeal": "3/3",
+    "floor": 0,
+    "reflex": 0,
+    "warnings": 5,
+    "render": "Hallmark Puppeteer unavailable; Playwright/Chrome bundled build + intercepted synthetic API",
+    "finishReview": "in-thread; full desktop and mobile screenshots inspected",
+    "beforeScreenshots": "unavailable: local server access failed",
+    "kept": {
+      "links": "5/5",
+      "handlers": "38/38"
+    }
+  }
+]

@@ -1,0 +1,19 @@
+.stats-page { min-height: 100vh; box-sizing: border-box; padding: 2rem 1rem; background: #f8fafc; color: #0f172a; }
+.stats-shell { max-width: 70rem; margin: 0 auto; }
+.stats-eyebrow { color: #0369a1; font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.stats-shell h1 { margin: .25rem 0 1rem; }
+.stats-shell button { margin: .75rem 0; }
+.stats-hero, .stats-panel, .stats-metric { background: white; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1rem 1.25rem; }
+.stats-hero { margin: 1rem 0; background: #eff6ff; }
+.stats-hero h2 { margin: .25rem 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.stats-metric { margin: 0; }
+.stats-metric dt { color: #475569; }
+.stats-metric dd { font-size: 1.4rem; font-weight: 700; margin: .25rem 0 0; }
+.stats-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+.stats-panel h3 { margin: .25rem 0 1rem; }
+.stats-panel dl { margin: 0; }
+.stats-row { display: flex; justify-content: space-between; gap: 1rem; margin: .65rem 0; }
+.stats-row dd { margin: 0; font-weight: 600; }
+.stats-panel li { margin: .5rem 0; }
+.stats-panel small { display: block; color: #475569; }

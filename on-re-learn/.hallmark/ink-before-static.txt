@@ -1,0 +1,6 @@
+  WARN F2 src\features\material\MaterialProcessingStatus.jsx:40 three-period ellipsis in prose x1 | fix: Use a true ellipsis character (…)
+  WARN F3 src\shared\workspace.css:11 no text-wrap: balance on any display head (6 head rule(s), e.g.… | fix: Add text-wrap: balance to h1/h2-level heads
+  WARN F4 src\shared\workspace.css:234 8 filled primary-button recipes: .workspace-tabs button[aria-pr… | fix: One filled primary per page; demote the rest to outline/quiet variants
+sloplint: 0 FAIL, 3 WARN across 5 file(s), grouped by gate; every line is in .hallmark\before.txt.
+render tier not run: no HTML page to render; pass --url for a running dev server
+before: recorded 1 links, 0 fields, 1 handlers, 0 test hooks, 0 script hooks in .hallmark\before.json; --kept checks a redesign against it

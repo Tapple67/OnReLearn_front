@@ -1,0 +1,103 @@
+export function isMemoSummarySection(title) {
+  return title.includes("메모") || title.includes("사용자");
+}
+
+export function isStudySummarySection(title) {
+  return (
+    title.includes("학습") ||
+    title.includes("퀴즈") ||
+    title.includes("시험") ||
+    title.includes("출제") ||
+    title.includes("복습") ||
+    title.includes("쉽게") ||
+    title.includes("헷갈")
+  );
+}
+
+export function formatTopicChip(topic) {
+  return topic.replace(/^\d+[.)]\s*/, "").trim();
+}
+
+export function getSummaryTopics(content) {
+  const lines = content
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const topLevelTopics = lines
+    .filter((line) => line.startsWith("## "))
+    .map((line) => line.replace(/^##\s+/, ""));
+
+  const fallbackTopics = lines
+    .filter((line) => line.startsWith("### "))
+    .map((line) => line.replace(/^###\s+/, ""))
+    .filter(
+      (title) =>
+        !isMemoSummarySection(title) && !isStudySummarySection(title),
+    );
+
+  const seen = new Set();
+  return (topLevelTopics.length > 0 ? topLevelTopics : fallbackTopics)
+    .filter((topic) => {
+      const displayTopic = formatTopicChip(topic);
+      if (!displayTopic || seen.has(displayTopic)) return false;
+      seen.add(displayTopic);
+      return true;
+    })
+    .slice(0, 8);
+}
+
+export function getSummaryLines(content) {
+  let subsection = "";
+  return content
+    .split("\n")
+    .map((raw) => {
+      const leading = raw.match(/^[ \t]*/)[0].replaceAll("\t", "  ");
+      const line = raw.trim().replace(/[❑❒⚫●▪◦■□]\uFE0F?/gu, " ").replace(/[ \t]{2,}/g, " ").trim();
+      return { line, indent: Math.min(2, Math.floor(leading.length / 2)) };
+    })
+    .filter(({ line }) => line)
+    .map(({ line, indent }) => {
+      if (line.startsWith("# ")) subsection = "";
+
+      if (line.startsWith("## ")) {
+        const section = line.replace(/^##\s+/, "");
+        subsection = /^\d+\./.test(section) ? "" : section;
+      }
+
+      if (line.startsWith("### ")) {
+        subsection = line.replace(/^###\s+/, "");
+      }
+
+      return { line, depth: Math.min(3, (subsection ? 1 : 0) + indent) };
+    });
+}
+
+export function parseKeywordDescription(item) {
+  const boldMatch = item.match(/^\*\*([^*]+)\*\*:\s*(.+)$/);
+  if (boldMatch) {
+    return {
+      keyword: boldMatch[1].trim(),
+      description: boldMatch[2].trim(),
+    };
+  }
+
+  const plainMatch = item.match(/^([^:：]{2,24})[:：]\s*(.+)$/);
+  if (!plainMatch) return null;
+
+  const keyword = plainMatch[1].trim();
+  const description = plainMatch[2].trim();
+  if (!keyword || !description) return null;
+  if (/[.!?。]$/.test(keyword)) return null;
+
+  return { keyword, description };
+}
+
+export function parseKeywordOnly(item) {
+  const boldMatch = item.match(/^\*\*([^*]+)\*\*$/);
+  if (boldMatch) return boldMatch[1].trim();
+
+  const plainMatch = item.match(/^([^:：]{2,24})[:：]\s*$/);
+  if (plainMatch) return plainMatch[1].trim();
+
+  return null;
+}
