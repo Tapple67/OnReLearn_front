@@ -1,0 +1,279 @@
+/* * 화면 전체가 한 장의 시험지로 읽히게 한다. 강조는 답을 칠한 표식 하나에만 쓴다. */
+.page {
+  min-height: 100dvh;
+  padding: 32px 16px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.sheet {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 40px 48px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+}
+
+.header {
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--color-ink);
+  text-align: center;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 8px 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.question {
+  min-width: 0;
+  margin: 32px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.question legend {
+  width: 100%;
+  padding: 0;
+}
+
+/* * 번호를 왼쪽에 걸어 두어 발문이 길어져도 번호 칸이 비어 보이게 한다. */
+.stem {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.points {
+  margin-inline-start: 6px;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.answer {
+  margin: 12px 0 0 2rem;
+}
+
+.topic {
+  margin: 4px 0 0 2rem;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.125rem minmax(0, 1fr);
+  align-items: start;
+  padding: 6px 8px 6px 0;
+  line-height: 1.75;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.choice:hover .mark {
+  color: var(--color-ink);
+}
+
+/* ! 표식이 라디오를 대신하지만 키보드와 스크린리더는 실제 라디오를 쓴다. */
+.choice input,
+.ox input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.125rem;
+  border-radius: 50%;
+  color: var(--color-ink-2);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.choice input:checked + .mark {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.choice input:checked ~ .choiceText {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.choice input:focus-visible + .mark,
+.ox input:focus-visible + span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.oxRow {
+  display: flex;
+  gap: 12px;
+}
+
+.ox {
+  position: relative;
+  cursor: pointer;
+}
+
+.ox span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 3rem;
+  border: 1px solid var(--color-field-rule);
+  font-size: 1.25rem;
+}
+
+.ox:hover span {
+  background: var(--color-paper-2);
+}
+
+.ox input:checked + span {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.short {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.short > span {
+  line-height: 2.25;
+}
+
+.short textarea {
+  width: 100%;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.clear.clear {
+  min-height: 0;
+  margin-top: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.clear.clear:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 2px solid var(--color-ink);
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 0 0 12px;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.alert {
+  margin: 0 0 12px;
+  color: var(--color-error);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.secondary.secondary {
+  border: 1px solid var(--color-field-rule);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.secondary.secondary:hover:not(:disabled) {
+  background: var(--color-paper-2);
+}
+
+.home {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.confirm {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-rule-strong);
+}
+
+.confirm p {
+  margin: 0 0 12px;
+}
+
+@media (max-width: 40rem) {
+  .page {
+    padding: 0;
+  }
+
+  .sheet {
+    padding: 24px 16px;
+    border: 0;
+  }
+
+  .stem {
+    grid-template-columns: 1.625rem minmax(0, 1fr);
+    font-size: 16px;
+  }
+
+  .answer,
+  .topic {
+    margin-inline-start: 1.625rem;
+  }
+}
