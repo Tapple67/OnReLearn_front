@@ -14,6 +14,7 @@
   --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240);
   --color-field-rule: oklch(50% 0.02 240);
+  --color-button-rule: oklch(62% 0.016 240);
   --color-accent: oklch(45% 0.08 350);
   --color-accent-deep: oklch(37% 0.065 350);
   --color-accent-soft: var(--color-selection);
@@ -34,6 +35,7 @@
   --text-sm: .875rem;
   --text-md: 1rem;
   --control-height: 44px;
+  --control-min-width: 64px;
   --container: 1440px;
   --font-outlier: Consolas, ui-monospace, monospace;
   --rule-hair: 1px;

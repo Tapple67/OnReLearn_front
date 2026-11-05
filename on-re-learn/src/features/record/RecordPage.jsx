@@ -70,11 +70,12 @@ export default function RecordPage() {
     <WorkspaceHeader />
     {drawerOpen && <><button className="legacy-drawer-backdrop" aria-label="자료함 닫기" onClick={() => setSidebarOpen(false)} />
     <aside className="workspace-panel legacy-record-drawer" aria-live="polite">
+    <div className="legacy-drawer-head"><h2>자료함</h2>
+      <button type="button" aria-label="사이드바 닫기" onClick={() => setSidebarOpen(false)}>닫기</button></div>
     <div className="legacy-sidebar-controls"><select aria-label="학기 선택" value={workspace?.selectedGradeId || ''}
       onChange={(event) => { setWorkspace(null); setParams({ gradeId: event.target.value }) }}>
       {workspace?.grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.year}-{grade.term}</option>)}</select>
-      <button type="button" aria-label="사이드바 닫기" onClick={() => setSidebarOpen(false)}>&lt;</button></div>
-    <div className="legacy-sidebar-controls"><select aria-label="과목 선택" value={subjectId}
+      <select aria-label="과목 선택" value={subjectId}
       onChange={(event) => setParams({ gradeId: workspace.selectedGradeId, subjectId: event.target.value })}>
       {workspace?.subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select>
       <label className="legacy-file-add">{uploading ? '업로드 중…' : '+ 자료 추가'}<input hidden type="file" accept="application/pdf" disabled={uploading || !subjectId} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = '' }} /></label></div>
