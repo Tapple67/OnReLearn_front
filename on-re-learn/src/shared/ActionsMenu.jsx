@@ -1,4 +1,5 @@
-export default function ActionsMenu({ label, children }) {
+// * 항목이 창을 여는 메뉴만 closeOnSelect를 쓴다. 자료 메뉴처럼 메뉴 안에서 폼과 상태를 보여 주는 곳은 열어 둔다.
+export default function ActionsMenu({ label, closeOnSelect = false, children }) {
   function placeMenu(event) {
     const details = event.currentTarget
     if (!details.open) return
@@ -14,5 +15,7 @@ export default function ActionsMenu({ label, children }) {
     menu.style.maxHeight = `${Math.max(40, upwards ? above : below)}px`
   }
   return <details className="workspace-menu" onToggle={placeMenu}><summary aria-label={label}>⋮</summary>
-    <div className="workspace-menu-items">{children}</div></details>
+    <div className="workspace-menu-items" onClick={closeOnSelect ? (event) => {
+      if (event.target.closest('button, a')) event.currentTarget.closest('details').open = false
+    } : undefined}>{children}</div></details>
 }

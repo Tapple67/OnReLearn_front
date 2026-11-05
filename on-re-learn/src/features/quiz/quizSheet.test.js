@@ -1,6 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { answerStatus, choiceMark, isAnswered, quizCloseTarget, sheetSummary } from './quizSheet.js'
+import { answerStatus, choiceMark, isAnswered, isQuizFinished, quizCloseTarget, sheetSummary } from './quizSheet.js'
+
+test('제출했거나 채점된 풀이만 완료한 퀴즈다', () => {
+  assert.equal(isQuizFinished({ status: 'SUBMITTED' }), true)
+  assert.equal(isQuizFinished({ status: 'GRADED' }), true)
+  assert.equal(isQuizFinished({ status: 'IN_PROGRESS' }), false)
+  assert.equal(isQuizFinished(null), false)
+})
 
 test('퀴즈 닫기는 이전 화면으로 돌아가고 돌아갈 곳이 없으면 홈으로 간다', () => {
   assert.equal(quizCloseTarget(3), -1)

@@ -1,5 +1,6 @@
 // * Fetch preserves the existing POST/CSRF contract while consuming incremental SSE events.
 export async function readGenerationStream(response, onEvent) {
+  if (response.status === 401) throw new Error('로그인이 필요합니다.')
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new Error(body?.error || '생성 요청에 실패했습니다.')

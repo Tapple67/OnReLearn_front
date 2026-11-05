@@ -33,11 +33,13 @@ function SummaryView({ materialId, subjectId, gradeId }) {
     const controller = new AbortController()
     request.current = controller
     setState((previous) => ({ ...previous, status: generate ? 'generating' : 'loading', error: '', draft: '' }))
+    let reading = !generate
     try {
       let joining = generate
       if (!generate) {
         const [summary, job] = await Promise.all([getSummary(materialId, controller.signal), getSummaryJob(materialId, controller.signal)])
         if (controller.signal.aborted) return
+        reading = false
         // * 창을 닫아 둔 사이 진행 중이면 새로 만들지 않고 같은 작업에 붙어 이어 본다.
         joining = job.status === 'running'
         setState({ status: joining ? 'generating' : 'ready', summary, draft: '',
@@ -49,8 +51,8 @@ function SummaryView({ materialId, subjectId, gradeId }) {
       })
       if (!controller.signal.aborted) setState({ status: 'ready', summary, draft: '' })
     } catch (error) {
-      // * 생성이 실패해도 저장된 요약은 계속 보여 준다.
-      if (!controller.signal.aborted) setState((previous) => ({ ...previous, status: 'error', error: error.message }))
+      // * 생성이 실패해도 저장된 요약은 계속 보여 준다. 읽기 실패는 저장본이 있는지 모르는 상태라 따로 구분한다.
+      if (!controller.signal.aborted) setState((previous) => ({ ...previous, status: reading ? 'unread' : 'error', error: error.message }))
     } finally {
       if (request.current === controller) request.current = null
     }
@@ -133,8 +135,10 @@ function SummaryView({ materialId, subjectId, gradeId }) {
               <button type="button" aria-pressed={brief} onClick={() => chooseView(true)}>핵심</button>
               <button type="button" aria-pressed={!brief} onClick={() => chooseView(false)}>자세히</button>
             </div>}
-            <button type="button" disabled={!materialId || generating || state.status === 'loading'} onClick={() => void load(true)}>
-              {generating ? '요약 생성 중…' : state.summary ? '요약 갱신' : '요약 생성'}</button>
+            {state.status === 'unread'
+              ? <button type="button" onClick={() => void load(false)}>다시 불러오기</button>
+              : <button type="button" disabled={!materialId || generating || state.status === 'loading'} onClick={() => void load(true)}>
+                {generating ? '요약 생성 중…' : state.summary ? '요약 갱신' : '요약 생성'}</button>}
           </div>
         </div>
         {!materialId && <p role="alert">자료를 선택해 주세요.</p>}

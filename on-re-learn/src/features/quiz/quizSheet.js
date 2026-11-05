@@ -11,6 +11,10 @@ export function isAnswered(item, response) {
   return typeof response?.text === 'string' && response.text.trim() !== ''
 }
 
+export function isQuizFinished(attempt) {
+  return attempt?.status === 'SUBMITTED' || attempt?.status === 'GRADED'
+}
+
 // * 새 탭처럼 이전 기록이 없으면 뒤로 갈 곳이 없어 버튼이 아무 동작도 하지 않는다.
 export function quizCloseTarget(historyLength) {
   return historyLength > 1 ? -1 : '/home'

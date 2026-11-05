@@ -4,6 +4,7 @@ import { getSummary } from '../summary/api/summaries.js'
 import { getSummaryTopics, formatTopicChip } from '../summary/summaryContent.js'
 import { getQuizSets, generateQuizSet, renameQuizSet, deleteQuizSet } from '../quiz/api/quizSets.js'
 import { defaultQuizCounts, parseQuizCounts } from '../quiz/quizSpecForm.js'
+import { isQuizFinished } from '../quiz/quizSheet.js'
 import ActionsMenu from '../../shared/ActionsMenu.jsx'
 import Modal from '../../shared/Modal.jsx'
 
@@ -68,16 +69,17 @@ export default function LearningContentPanel({ material, subjectId }) {
       <div className="workspace-actions"><Link to={summaryUrl}>열람</Link></div></article>}
     {filter !== 'summary' && quizzes.map((quiz) => <article className="legacy-content-card" key={quiz.id}>
       {quiz.grounded === false && <p>원문 검증 강화 전 생성본입니다. 새 퀴즈를 생성해 주세요.</p>}<h3>{quiz.title || '제목 없는 퀴즈'}</h3>
-      <ActionsMenu label={`${quiz.title || '퀴즈'} 작업 메뉴`}><button type="button" disabled={busy} onClick={() => { setTitle(quiz.title || ''); setError(''); setModal({ mode: 'edit', quiz }) }}>수정</button>
+      <ActionsMenu label={`${quiz.title || '퀴즈'} 작업 메뉴`} closeOnSelect><button type="button" disabled={busy} onClick={() => { setTitle(quiz.title || ''); setError(''); setModal({ mode: 'edit', quiz }) }}>수정</button>
         <button type="button" disabled={busy} onClick={() => { setError(''); setModal({ mode: 'delete', quiz }) }}>삭제</button></ActionsMenu>
       <p className="legacy-card-meta">{quiz.itemCount}문항, {quiz.latestAttempt ? quiz.latestAttempt.status === 'IN_PROGRESS' ? '풀이 중' : quiz.latestAttempt.score === null ? '제출 완료' : `완료 ${quiz.latestAttempt.score}점` : '미풀이'}, <time dateTime={quiz.createdAt}>{new Date(quiz.createdAt).toLocaleDateString('ko-KR')}</time></p>
-      <div className="workspace-actions"><Link to={`/quiz/take?${new URLSearchParams({ quizSetId: quiz.id })}`}>풀기</Link>
-        {quiz.latestAttempt && ['SUBMITTED', 'GRADED'].includes(quiz.latestAttempt.status)
-          ? <Link to={`/quiz/result?${new URLSearchParams({ attemptId: quiz.latestAttempt.id })}`}>결과</Link>
-          : <button type="button" disabled>결과</button>}</div>
+      {/* * 서버는 제출한 퀴즈를 다시 풀게 하지 않으므로 완료한 퀴즈에는 결과만 둔다. */}
+      <div className="workspace-actions">{isQuizFinished(quiz.latestAttempt)
+        ? <Link to={`/quiz/result?${new URLSearchParams({ attemptId: quiz.latestAttempt.id })}`}>결과</Link>
+        : <><Link to={`/quiz/take?${new URLSearchParams({ quizSetId: quiz.id })}`}>풀기</Link>
+          <button type="button" disabled>결과</button></>}</div>
     </article>)}
     {ready && ((filter === 'summary' && !data.summary) || (filter === 'quiz' && !quizzes.length) || (filter === 'all' && !data.summary && !quizzes.length)) && <p className="workspace-empty">요약이나 퀴즈를 생성하면 여기에 표시됩니다.</p>}
-    {modal && <Modal title={modal.mode === 'generate' ? '퀴즈 생성' : modal.mode === 'edit' ? '퀴즈 수정' : '퀴즈 삭제'} busy={busy} onClose={() => setModal(null)}>
+    {modal && <Modal title={modal.mode === 'generate' ? '퀴즈 생성' : modal.mode === 'edit' ? '퀴즈 수정' : '퀴즈 삭제'} busy={busy} onClose={() => { setModal(null); setError('') }}>
       {modal.mode === 'generate' && <p>PDF를 바탕으로 개념의 차이와 적용을 묻습니다.</p>}
       {modal.mode === 'generate' && <form onSubmit={generate}><fieldset disabled={busy}><legend>문항 수</legend><button type="button" onClick={() => setCounts({ mcqCount: '2', tfCount: '1', shortCount: '0' })}>빠르게 3문항</button><button type="button" onClick={() => setCounts({ ...defaultQuizCounts })}>기본 10문항</button>
         {Object.entries({ mcqCount: '객관식', tfCount: 'OX', shortCount: '단답형' }).map(([key, label]) => <label key={key}>{label}<input inputMode="numeric" value={counts[key]} onChange={(event) => setCounts((old) => ({ ...old, [key]: event.target.value }))} /></label>)}
