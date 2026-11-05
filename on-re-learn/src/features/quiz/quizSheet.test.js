@@ -1,6 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { answerStatus, choiceMark, isAnswered, sheetSummary } from './quizSheet.js'
+import { answerStatus, choiceMark, isAnswered, quizCloseTarget, sheetSummary } from './quizSheet.js'
+
+test('퀴즈 닫기는 이전 화면으로 돌아가고 돌아갈 곳이 없으면 홈으로 간다', () => {
+  assert.equal(quizCloseTarget(3), -1)
+  assert.equal(quizCloseTarget(2), -1)
+  assert.equal(quizCloseTarget(1), '/home')
+})
 
 test('고른 값이 있어야 답한 것이다', () => {
   assert.equal(isAnswered({ type: 'mcq' }, { selectedIndex: 0 }), true)

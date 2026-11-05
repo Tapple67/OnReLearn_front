@@ -3,7 +3,7 @@ import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { startAttempt } from './api/startAttempt.js'
 import { submitAttempt } from './api/attemptWrites.js'
 import { persistAnswers } from './persistAnswers.js'
-import { answerStatus, choiceMark, isAnswered, sheetSummary } from './quizSheet.js'
+import { answerStatus, choiceMark, isAnswered, quizCloseTarget, sheetSummary } from './quizSheet.js'
 import styles from './QuizSheet.module.css'
 import '../auth/auth.css'
 
@@ -148,13 +148,24 @@ function AnswerForm({ attempt }) {
  })}
  <footer className={styles.footer}>
   <p className={styles.status} role="status">{busy ? '답안을 처리하는 중입니다.' : notice || (dirty ? '저장하지 않은 답안이 있습니다.' : '')}</p>
-  {error && <p className={styles.alert} role="alert">{error.message}</p>}
-  {error?.status === 409 && <p><Link to={resultUrl(attempt.attemptId)}>완료된 결과 확인</Link></p>}
   <div className={styles.actions}>
    <button className={styles.secondary} disabled={disabled || !dirty} onClick={() => void save()}>답안 저장</button>
-   <button disabled={disabled} onClick={() => setConfirm(true)}>제출하기</button>
-   <Link className={styles.home} to="/home">학습 홈으로</Link>
   </div>
+ </footer>
+ </section>
+ {/* * 어느 문항을 보든 제출 확인과 오류가 화면에 보이도록 고정된 현황판에 함께 둔다. 문항이 없어도 닫을 수 있어야 한다. */}
+ <nav className={styles.board} aria-label="답안 현황">
+  <p className={styles.boardCount}>답한 문항 {status.answered} / {status.total}</p>
+  {items.length > 0 && <ol>{items.map((item, index) => {
+   const answered = isAnswered(item, responses.get(item.id))
+   return <li key={item.id}><button type="button" data-answered={answered} aria-label={`${index + 1}번 문항으로 이동, ${answered ? '답함' : '답하지 않음'}`} onClick={() => goTo(index)}>{index + 1}</button></li>
+  })}</ol>}
+  <div className={styles.boardActions}>
+   <button type="button" className={styles.secondary} disabled={busy || blocker.state === 'blocked'} onClick={() => navigate(quizCloseTarget(window.history.length))}>퀴즈 닫기</button>
+   <button type="button" disabled={disabled} onClick={() => setConfirm(true)}>제출하기</button>
+  </div>
+  {error && <p className={styles.alert} role="alert">{error.message}
+   {error.status === 409 && <> <Link to={resultUrl(attempt.attemptId)}>완료된 결과 확인</Link></>}</p>}
   {confirm && <section className={styles.confirm} aria-label="제출 확인">
    <p>{status.unanswered.length > 0 ? `답하지 않은 ${status.unanswered.length}문항(${status.unanswered.join(', ')}번)도 함께 채점합니다.` : '모든 문항에 답했습니다.'} 제출하시겠습니까?</p>
    <div className={styles.actions}>
@@ -171,14 +182,6 @@ function AnswerForm({ attempt }) {
     <button className={styles.secondary} disabled={busy} onClick={() => blocker.reset()}>이동 취소</button>
    </div>
   </section>}
- </footer>
- </section>
- {items.length > 0 && <nav className={styles.board} aria-label="답안 현황">
-  <p className={styles.boardCount}>답한 문항 {status.answered} / {status.total}</p>
-  <ol>{items.map((item, index) => {
-   const answered = isAnswered(item, responses.get(item.id))
-   return <li key={item.id}><button type="button" data-answered={answered} aria-label={`${index + 1}번 문항으로 이동, ${answered ? '답함' : '답하지 않음'}`} onClick={() => goTo(index)}>{index + 1}</button></li>
-  })}</ol>
- </nav>}
+ </nav>
  </div></main>
 }
