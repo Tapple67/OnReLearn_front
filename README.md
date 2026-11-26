@@ -1,15 +1,75 @@
-# On Re:Learn 프론트엔드 전환 안내
+# On Re:Learn 프론트엔드
 
-현재 React/Vite 프로젝트는 [on-re-learn](on-re-learn/README.md) 내부에 있다. 사용자의 최신 지침에 따라 프론트는 JavaScript/JSX로 구현하며 React Router를 사용한다. 2026-09-30 JSX 복귀 후 build/lint/개발 서버 HTTP 검증이 통과했다. 연결 확인 버튼의 성공·서버 중단 및 HTTP 503 오류 안내와 미정의 경로 이동은 실제 브라우저에서 확인했다. 기존 학습 화면은 아직 미이식이다.
+On Re:Learn은 강의 PDF를 올리고 쪽마다 메모를 남기면, 그 메모를 반영한 요약과 퀴즈를 만들어 주는 학습 서비스다. 이 저장소는 React 화면이며 API 서버는 백엔드 저장소(`OnReLearn_back`)에 있다.
 
-1차 가입 `/register`, 로그인 `/login`, 현재 계정 `/account` 화면을 추가했다. 필수 입력과 잘못된 자격증명, 쿠키 없는 계정 화면을 실제 Spring 연결 브라우저에서 확인했다. 실제 MySQL 합성 계정의 가입·로그인 성공·새로고침 후 유지·로그아웃 E2E도 확인했다. 세부 검증은 [내부 프로젝트 README](on-re-learn/README.md)에 기록했다.
+## 작업 기간
 
-가입·로그인 전에 SPA용 CSRF 쿠키를 발급받고 원본 토큰을 요청 헤더로 보내도록 연결했다. 실제 Spring 연결 브라우저에서 CSRF를 통과한 잘못된 입력 응답 400·401을 확인했다. 새 의존성은 없다.
+2025.09 ~
 
-계정 화면에 CSRF가 적용된 로그아웃 버튼을 연결했다. 백엔드 HTTP의 403·200과 쿠키 만료, 프론트 build/lint를 확인했고 실제 계정 브라우저에서 로그아웃 후 계정 재접근 거부도 확인했다.
+## 기술 스택
 
-인증 화면·API의 중요한 요청 흐름과 취소 처리 이유에 Better Comments `// *`·`// !` 주석을 추가했다. lint/build 통과, 화면 동작과 의존성 변경은 없다.
+| 구분 | 기술 |
+| --- | --- |
+| 언어·프레임워크 | JavaScript(JSX), React 19, React Router 8 |
+| 빌드·개발 | Vite 8, ESLint |
+| PDF | react-pdf |
+| 통신 | fetch, `ReadableStream`(SSE 스트리밍), 쿠키 인증과 CSRF 헤더 |
+| 시험 | Node 내장 시험 실행기(`node:test`) |
 
-로그인 후 보호된 `/home`에서 현재 학기와 과목을 조회한다. 실제 브라우저에서 새로고침 후 유지와 로그아웃 후 직접 접근 거부를 확인했다. 최근 활동과 과목 관리 동작은 후속 도메인 작업이다.
+## 팀 구성
 
-[전체 지침](../README.md), [기존 분석](../docs/legacy-analysis.md), [차수별 계획](../docs/migration-plan.md)을 따른다. 원본은 수정하지 않고, 금지 파일을 직접 읽거나 복사하지 않는다.
+Re:Boot팀 [2인]
+
+
+## 주요 화면
+
+| 경로 | 화면 |
+| --- | --- |
+| `/`, `/register`, `/login`, `/account` | 시작, 가입, 로그인, 계정 |
+| `/home` | 현재 학기의 과목, 최근 자료와 퀴즈 이어가기 |
+| `/subject` | 과목별 자료 관리와 업로드, 요약·퀴즈 진입 |
+| `/record` | PDF 뷰어와 쪽별 메모 |
+| `/summary` | AI 요약(생성 과정 실시간 표시, 목차, 핵심/자세히 보기, 원문 쪽 이동) |
+| `/quiz/take` | 시험지 형식 퀴즈 풀이, 답안 현황판 |
+| `/quiz/result` | 채점된 시험지, 해설, 오답 복습 |
+| `/stats` | 자료 통계와 취약 주제 복습 |
+
+## 구조
+
+```
+on-re-learn/src/
+├── App.jsx          전체 라우트
+├── features/
+│   ├── auth         가입·로그인·CSRF
+│   ├── home         홈
+│   ├── subject      과목·자료함
+│   ├── material     자료 업로드·상태
+│   ├── record       PDF와 메모
+│   ├── summary      요약
+│   ├── quiz         퀴즈 풀이·결과
+│   └── stats·goal·profile   통계, 목표, 마이페이지
+└── shared/          공용 컴포넌트, API 도구, 디자인 토큰(hallmark)
+```
+
+도메인마다 화면과 `api/` 폴더의 요청 함수를 함께 둔다. 요청 함수는 `AbortSignal`을 받아 화면을 벗어나면 요청을 취소한다.
+
+## 실행 방법
+
+`on-re-learn` 폴더에서 실행한다. 백엔드가 127.0.0.1:8080에서 돌고 있어야 한다.
+
+```bash
+npm install
+npm run dev                  # 127.0.0.1:5173
+npm run lint
+npm run build
+node --test "src/**/*.test.js"
+```
+
+API 포트를 바꾸려면 환경변수 `ONRELEARN_API_PORT`를 지정한다.
+
+## API 연동 방식
+
+- 화면은 같은 출처의 `/api/**`만 호출하고, 개발 서버가 이를 백엔드로 프록시한다.
+- 로그인 상태는 서버가 발급한 HTTP-only 쿠키로 유지하므로 화면 코드에 토큰을 저장하지 않는다.
+- 상태를 바꾸는 요청은 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보낸다.
+- 요약과 퀴즈 생성은 SSE 응답을 fetch 스트림으로 읽어 진행 상황을 바로 보여 준다(`shared/api/generationStream.js`).
